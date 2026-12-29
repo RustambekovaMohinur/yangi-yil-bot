@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027 tilagi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--sky:#101a45;--deep:#1f2d6b;--paper:#f3f6ff;--gold:#ffc857;--wax:#b3263e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--sky),var(--deep)) fixed;color:var(--paper);font:17px/1.6 Georgia,serif;text-align:center}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:2}
+main{max-width:420px;margin:auto;padding:max(40px,env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+h1{font-size:30px;line-height:1.25;font-weight:400}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 20px;background:var(--gold);color:var(--sky)}
+button:disabled{opacity:.5}
+button:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#time{font-size:36px;color:var(--gold);font-variant-numeric:tabular-nums}
+#candle{display:block;margin:24px auto 12px;width:180px;height:230px;position:relative;background:none;padding:0;border-radius:90px}
+#candle:disabled{opacity:1}
+#wax{position:absolute;bottom:0;left:60px;width:60px;height:130px;border-radius:12px 12px 6px 6px;background:linear-gradient(90deg,#b3263e,#e0526a,#8e1c31)}
+#wick{position:absolute;bottom:128px;left:88px;width:4px;height:16px;background:#333}
+#flame{position:absolute;bottom:140px;left:72px;width:36px;height:58px;border-radius:50% 50% 45% 45%/65% 65% 35% 35%;background:radial-gradient(at 50% 75%,#fff 20%,#ffc857 50%,#ff6b35);box-shadow:0 0 40px 18px #ffc85788,0 0 100px 50px #ff8c3544;opacity:0;scale:.2;transition:.8s;transform-origin:bottom}
+.lit #flame{opacity:1;scale:1;animation:flicker .7s ease-in-out infinite alternate}
+@keyframes flicker{to{transform:scale(.92,1.07) rotate(3deg)}}
+#moods{display:flex;justify-content:center;gap:10px;margin-bottom:12px}
+#moods button{background:#ffffff22;font-size:26px;padding:6px 12px}
+#moods button[aria-pressed=true]{background:var(--gold)}
+#card{background:var(--paper);color:var(--sky);border-radius:6px 6px 24px 24px;padding:28px 22px;margin-bottom:24px}
+#msg{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;min-height:4em}
+#word{font-size:44px;color:var(--wax);margin:16px 0;overflow-wrap:anywhere}
+#sign{text-align:right;font-style:italic}
+textarea{width:100%;min-height:130px;border-radius:12px;border:0;padding:14px;margin-bottom:10px;font:inherit}
+@media(prefers-reduced-motion:reduce){.lit #flame{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main>
+  <p id="status" role="status">Yuklanmoqda…</p>
+  <button id="retry" hidden>Qayta urinish</button>
+  <section id="lock" hidden>
+    <h1>Tilak hali muhrlangan 🔒</h1>
+    <p id="time"></p>
+    <p>Vaqti kelganda o‘zi ochiladi.</p>
+    <button id="preview" hidden>Preview</button>
+  </section>
+  <section id="closed" hidden>
+    <h1 id="invite">Shamni yoqing</h1>
+    <button id="candle" aria-label="Shamni yoqish"><span id="flame"></span><span id="wick"></span><span id="wax"></span></button>
+    <p id="hint">Shamga teging ✨</p>
+  </section>
+  <section id="open" hidden>
+    <article id="card">
+      <h1 id="hello"></h1>
+      <p id="msg"></p>
+      <p>2027 yil so‘zi</p>
+      <p id="word"></p>
+      <p id="sign"></p>
+    </article>
+    <button id="write">✉️ Mohinurga xat yozish</button>
+    <div id="form" hidden>
+      <p>Kayfiyatingiz (ixtiyoriy)</p>
+      <div id="moods"><button type="button" aria-pressed="false">🥰</button><button type="button" aria-pressed="false">😊</button><button type="button" aria-pressed="false">🥹</button><button type="button" aria-pressed="false">🎉</button></div>
+      <textarea id="text" maxlength="1000" placeholder="Xatingizni shu yerga yozing…" aria-label="Xat matni"></textarea>
+      <button id="send">Xatni yuborish</button>
+    </div>
+    <p id="note" role="status"></p>
+  </section>
+</main>
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready(); tg?.expand();
+const $ = id => document.getElementById(id);
+const code = new URLSearchParams(location.search).get("code") || "";
+const show = id => ["lock","closed","open"].forEach(s => $(s).hidden = s !== id);
+let data, timer;
+
+function api(path, options = {}) {
+  return fetch(path, {...options, headers: {"Content-Type": "application/json", "X-Init-Data": tg?.initData || ""}});
+}
+
+async function load(preview) {
+  clearInterval(timer);
+  $("retry").hidden = true;
+  try {
+    const r = await api(`/api/greeting?code=${encodeURIComponent(code)}${preview ? "&preview=1" : ""}`);
+    if (r.status === 401) { $("status").textContent = "Sahifani bot ichidagi tugma orqali qayta oching."; return; }
+    if (!r.ok) throw 0;
+    data = await r.json();
+  } catch {
+    $("status").textContent = "Ulanib bo‘lmadi. Internetni tekshiring.";
+    $("retry").hidden = false;
+    return;
+  }
+  $("status").textContent = "";
+  if (!data.locked) return show("closed");
+  show("lock");
+  $("preview").hidden = !data.admin;
+  const end = Date.now() + data.left * 1000;
+  const tick = () => {
+    const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    const p = n => String(n).padStart(2, "0");
+    $("time").textContent = `${Math.floor(s/86400)} kun ${p(Math.floor(s/3600)%24)}:${p(Math.floor(s/60)%60)}:${p(s%60)}`;
+    if (!s) load();
+  };
+  timer = setInterval(tick, 1000);
+  tick();
+}
+// Re-check on return, so "Unlock now" takes effect
+document.addEventListener("visibilitychange", () => { if (!document.hidden && data?.locked) load(); });
+$("retry").onclick = () => load();
+$("preview").onclick = () => load(true);
+
+let mood = "";
+const moods = [...$("moods").children];
+const pick = m => { mood = m; moods.forEach(b => b.setAttribute("aria-pressed", b.textContent === m)); };
+moods.forEach(b => b.onclick = () => pick(mood === b.textContent ? "" : b.textContent));
+
+$("candle").onclick = () => {
+  $("candle").disabled = true;
+  $("candle").classList.add("lit");
+  $("invite").hidden = $("hint").hidden = true;
+  lit = true;
+  burst();
+  setTimeout(reveal, 1600);
+};
+function reveal() {
+  $("open").hidden = false;
+  tg?.HapticFeedback?.notificationOccurred("success");
+  $("hello").textContent = `Qadrli ${data.name || tg?.initDataUnsafe?.user?.first_name || "Yaqinim"}!`;
+  $("word").textContent = data.word;
+  $("sign").textContent = data.signature;
+  const chars = Array.from(data.message);
+  let i = 0;
+  const step = Math.max(1, Math.ceil(chars.length / 150));
+  const typing = setInterval(() => {
+    i += step;
+    $("msg").textContent = chars.slice(0, i).join("");
+    if (i >= chars.length) clearInterval(typing);
+  }, 35);
+}
+
+$("write").onclick = () => { $("form").hidden = false; $("write").hidden = true; $("text").focus(); };
+$("send").onclick = async () => {
+  const text = $("text").value.trim();
+  if (!text) { $("note").textContent = "Avval xat yozing."; return; }
+  $("send").disabled = true;
+  try {
+    const r = await api("/api/reply", {method: "POST", body: JSON.stringify({text, mood})});
+    if (r.ok) { $("form").hidden = true; $("write").hidden = false; $("text").value = ""; pick(""); $("note").textContent = "Xatingiz yuborildi 💌"; }
+    else $("note").textContent = r.status === 429 ? "Bir daqiqadan so‘ng yana yuboring." : "Yuborilmadi. Sahifani bot orqali qayta oching.";
+  } catch { $("note").textContent = "Yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring."; }
+  $("send").disabled = false;
+};
+
+const cv = $("fx"), x = cv.getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const resize = () => { cv.width = innerWidth; cv.height = innerHeight; };
+addEventListener("resize", resize); resize();
+const snow = Array.from({length: 70}, () => ({x: Math.random(), y: Math.random(), r: 1 + Math.random()*2}));
+let confetti = [], sparks = [], lit = false;
+function burst() {
+  if (calm) return;
+  confetti = Array.from({length: 130}, (_, i) => ({x: innerWidth/2, y: innerHeight/2,
+    vx: (Math.random()-.5)*13, vy: -Math.random()*13, c: ["#ffc857","#ff6b81","#7be0c3","#fff"][i%4]}));
+}
+function draw() {
+  x.clearRect(0, 0, cv.width, cv.height);
+  x.fillStyle = "#ffffffb0";
+  for (const f of snow) {
+    if (!calm) f.y = (f.y + f.r * .0006) % 1;
+    x.beginPath(); x.arc(f.x*cv.width, f.y*cv.height, f.r, 0, 7); x.fill();
+  }
+  for (const p of confetti) {
+    p.x += p.vx; p.y += p.vy; p.vy += .25; p.vx *= .98;
+    x.fillStyle = p.c; x.fillRect(p.x, p.y, 6, 10);
+  }
+  if (lit && !calm) {
+    const r = $("flame").getBoundingClientRect();
+    if (sparks.length < 60) sparks.push({x: r.x + r.width/2 + (Math.random()-.5)*30, y: r.y + r.height/2,
+      vx: (Math.random()-.5)*.8, vy: -.5 - Math.random(), life: 1});
+  }
+  for (const p of sparks) {
+    p.x += p.vx; p.y += p.vy; p.life -= .01;
+    x.fillStyle = `rgba(255,200,87,${Math.max(0, p.life)})`;
+    x.beginPath(); x.arc(p.x, p.y, 2.5, 0, 7); x.fill();
+  }
+  sparks = sparks.filter(p => p.life > 0);
+  confetti = confetti.filter(p => p.y < cv.height);
+  requestAnimationFrame(draw);
+}
+draw();
+load();
+</script>
+</body>
+</html>
