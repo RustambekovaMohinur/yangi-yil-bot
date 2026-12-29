@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: yangi-yil-bot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    healthCheckPath: /health
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_ID
+        sync: false
+      - key: WEBAPP_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: UNLOCK_DATETIME
+        value: "2026-12-31 23:59:59"
+      - key: TZ_NAME
+        value: "Asia/Tashkent"
+      - key: RUN_WEBAPP
+        value: "1"
+      - key: DEV_MODE
+        value: "0"

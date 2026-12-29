@@ -104,6 +104,7 @@ async def run_server():
     finally:
         await runner.cleanup()
         await bot.session.close()
+        await db.close()
 
 if __name__ == "__main__":
     import asyncio

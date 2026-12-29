@@ -118,6 +118,7 @@ async def main():
         if runner:
             await runner.cleanup()
         await bot.session.close()
+        await db.close()
 
 if __name__ == "__main__":
     asyncio.run(main())
