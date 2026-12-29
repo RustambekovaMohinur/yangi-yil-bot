@@ -30,6 +30,10 @@ DEFAULTS = {
 _pool = None
 
 
+def db_mode() -> str:
+    return "PostgreSQL (DATABASE_URL)" if DATABASE_URL else f"SQLite ({DB_PATH})"
+
+
 def _pg_dsn_and_ssl(url: str):
     """Normalize Postgres URL and extract SSL mode for asyncpg (Neon-compatible)."""
     parsed = urlparse(url)

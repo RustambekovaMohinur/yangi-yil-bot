@@ -55,8 +55,8 @@ async def greeting(request):
     if not admin:
         await db.query("INSERT INTO opens VALUES(?,?,?)", (user["id"], code, time.time()))
     return web.json_response({
-        "locked": False, "name": name, "message": wish or s["message"],
-        "word": s["word"], "signature": s["signature"]})
+        "locked": False, "name": name, "user_name": user.get("first_name", ""),
+        "message": wish or s["message"], "word": s["word"], "signature": s["signature"]})
 
 async def reply(request):
     user = get_user(request)
@@ -93,6 +93,10 @@ async def run_server():
     from aiogram import Bot
 
     logging.basicConfig(level=logging.INFO)
+    logging.info(
+        "Starting web server | WEBAPP_URL=%s | DB=%s | DEV_MODE=%s",
+        db.WEBAPP_URL, db.db_mode(), db.DEV_MODE,
+    )
     await db.init()
     bot = Bot(db.BOT_TOKEN)
     runner = web.AppRunner(make_app(bot))

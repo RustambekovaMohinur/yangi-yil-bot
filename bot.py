@@ -1,5 +1,5 @@
 import asyncio, logging, secrets
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from aiohttp import web
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.filters import Command, CommandObject, CommandStart
@@ -27,18 +27,23 @@ PROMPTS = {
 
 async def panel(m: Message):
     s = await db.settings()
-    status = "ochiq" if not db.seconds_left(s) else "yopiq"
+    status = "ochiq 🔓" if not db.seconds_left(s) else "yopiq 🔒"
     toggle = "⏱ Taymerga qaytarish" if s["force"] == "1" else "🔓 Hozir ochish"
+    preview_url = f"{db.WEBAPP_URL}/?{urlencode({'code': SHARED, 'preview': '1'})}"
     rows = [
-        [("✏️ Tilak", "edit:message"), ("✍️ Imzo", "edit:signature")],
-        [("🌟 2027 so‘zi", "edit:word"), ("🕛 Vaqt", "edit:unlock")],
-        [(toggle, "toggle")],
-        [("👤 Shaxsiy havola", "edit:link"), ("🔗 Umumiy havola", "share")],
-        [("📊 Statistika", "stats")],
+        [Btn(text="🎁 Mini App (Preview)", web_app=WebAppInfo(url=preview_url))],
+        [Btn(text="✏️ Tilak", callback_data="edit:message"), Btn(text="✍️ Imzo", callback_data="edit:signature")],
+        [Btn(text="🌟 2027 so‘zi", callback_data="edit:word"), Btn(text="🕛 Vaqt", callback_data="edit:unlock")],
+        [Btn(text=toggle, callback_data="toggle")],
+        [Btn(text="👤 Shaxsiy havola", callback_data="edit:link"), Btn(text="🔗 Umumiy havola", callback_data="share")],
+        [Btn(text="📊 Statistika", callback_data="stats"), Btn(text="💌 So‘nggi xatlar", callback_data="replies")],
     ]
-    kb = Markup(inline_keyboard=[[Btn(text=t, callback_data=d) for t, d in r] for r in rows])
-    await m.answer(f"Admin panel\nHolat: {status}\nOchilish: {s['unlock']}\n"
-                   f"So‘z: {s['word']}\nImzo: {s['signature']}\n\n{s['message']}", reply_markup=kb)
+    kb = Markup(inline_keyboard=rows)
+    await m.answer(
+        f"⚙️ Admin panel\nHolat: {status}\nOchilish: {s['unlock']}\n"
+        f"So‘z: {s['word']}\nImzo: {s['signature']}\n\n{s['message']}",
+        reply_markup=kb,
+    )
 
 @router.message(Command("admin"), admin)
 async def admin_cmd(m: Message, state: FSMContext):
@@ -46,13 +51,25 @@ async def admin_cmd(m: Message, state: FSMContext):
     await panel(m)
 
 @router.message(CommandStart())
-async def start(m: Message, command: CommandObject, state: FSMContext):
+async def start(m: Message, command: CommandObject, state: FSMContext, bot: Bot):
     await state.clear()
+    code = (command.args or SHARED).strip()
+    url = f"{db.WEBAPP_URL}/?{urlencode({'code': code})}"
+    username = (await bot.me()).username
+    share_link = f"https://t.me/{username}?start={SHARED}"
+    share_url = f"https://t.me/share/url?url={quote(share_link)}&text={quote('Sizga 2027 Yangi yil tilagi bor! ✨')}"
+    kb = Markup(inline_keyboard=[
+        [Btn(text="🎁 Tilakni ochish", web_app=WebAppInfo(url=url))],
+        [Btn(text="🔗 Do‘stga ulashish", url=share_url)],
+    ])
+    name = m.from_user.first_name or "Yaqinim"
+    await m.answer(
+        f"Salom, {name}! ✨\nSizga 2027-yil uchun iliq Yangi yil tilagi tayyorlangan. "
+        f"Pastdagi tugma orqali ochib ko‘ring:",
+        reply_markup=kb,
+    )
     if m.from_user.id == db.ADMIN_ID and not command.args:
-        return await panel(m)
-    url = f"{db.WEBAPP_URL}/?{urlencode({'code': command.args or SHARED})}"
-    kb = Markup(inline_keyboard=[[Btn(text="🎁 Tilakni ochish", web_app=WebAppInfo(url=url))]])
-    await m.answer("Sizga Yangi yil tilagi bor! ✨", reply_markup=kb)
+        await panel(m)
 
 @router.callback_query(admin)
 async def buttons(c: CallbackQuery, state: FSMContext, bot: Bot):
@@ -75,7 +92,14 @@ async def buttons(c: CallbackQuery, state: FSMContext, bot: Bot):
             "SELECT (SELECT COUNT(*) FROM opens), (SELECT COUNT(DISTINCT user_id) FROM opens), "
             "(SELECT COUNT(*) FROM replies)")
         total, people, replies = rows[0]
-        await c.message.answer(f"Ochilgan: {total}\nOdamlar: {people}\nJavoblar: {replies}")
+        await c.message.answer(f"📊 Statistika\nOchilgan: {total}\nOdamlar: {people}\nJavoblar: {replies}")
+    elif c.data == "replies":
+        rows, _ = await db.query("SELECT name, text FROM replies ORDER BY ts DESC LIMIT 5")
+        if not rows:
+            await c.message.answer("Hozircha xatlar yo‘q.")
+        else:
+            body = "\n\n".join(f"👤 {r[0] or 'Foydalanuvchi'}:\n{r[1]}" for r in rows)
+            await c.message.answer(f"💌 So‘nggi xatlar:\n\n{body}")
 
 @router.message(Edit.value, admin, F.text)
 async def save(m: Message, state: FSMContext, bot: Bot):
@@ -103,6 +127,10 @@ async def save(m: Message, state: FSMContext, bot: Bot):
 
 async def main():
     logging.basicConfig(level=logging.INFO)
+    logging.info(
+        "Starting bot | WEBAPP_URL=%s | RUN_WEBAPP=%s | DB=%s | DEV_MODE=%s",
+        db.WEBAPP_URL, db.RUN_WEBAPP, db.db_mode(), db.DEV_MODE,
+    )
     await db.init()
     bot, dp = Bot(db.BOT_TOKEN), Dispatcher()
     dp.include_router(router)
