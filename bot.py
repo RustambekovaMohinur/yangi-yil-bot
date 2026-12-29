@@ -63,11 +63,17 @@ async def start(m: Message, command: CommandObject, state: FSMContext, bot: Bot)
         [Btn(text="🔗 Do‘stga ulashish", url=share_url)],
     ])
     name = m.from_user.first_name or "Yaqinim"
-    await m.answer(
-        f"Salom, {name}! ✨\nSizga 2027-yil uchun iliq Yangi yil tilagi tayyorlangan. "
-        f"Pastdagi tugma orqali ochib ko‘ring:",
-        reply_markup=kb,
-    )
+    if code.startswith("w_"):
+        text = (
+            f"Salom, {name}! 💌\nDo‘stingiz sizga 2027-yil uchun shaxsiy Yangi yil tilagi yubordi! "
+            f"Pastdagi tugma orqali ochib ko‘ring ✨"
+        )
+    else:
+        text = (
+            f"Salom, {name}! ✨\nSizga 2027-yil uchun iliq Yangi yil tilagi tayyorlangan. "
+            f"Pastdagi tugma orqali ochib ko‘ring:"
+        )
+    await m.answer(text, reply_markup=kb)
     if m.from_user.id == db.ADMIN_ID and not command.args:
         await panel(m)
 

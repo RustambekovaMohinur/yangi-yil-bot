@@ -102,6 +102,10 @@ async def init():
         "CREATE TABLE IF NOT EXISTS links(code TEXT PRIMARY KEY, name TEXT, wish TEXT)",
         "CREATE TABLE IF NOT EXISTS opens(user_id BIGINT, code TEXT, ts DOUBLE PRECISION)",
         "CREATE TABLE IF NOT EXISTS replies(user_id BIGINT, name TEXT, text TEXT, ts DOUBLE PRECISION)",
+        "CREATE TABLE IF NOT EXISTS user_wishes("
+        "code TEXT PRIMARY KEY, sender_tg_id BIGINT, sender_name TEXT, "
+        "recipient_name TEXT, message TEXT, created_at DOUBLE PRECISION, "
+        "views_count INTEGER DEFAULT 0)",
     ):
         await query(sql)
 
@@ -139,3 +143,52 @@ async def add_reply(user_id, name, text):
         (user_id, name, text, now, user_id, now - 60),
     )
     return count == 1
+
+
+async def count_recent_user_wishes(sender_tg_id: int, window_seconds: int = 60) -> int:
+    rows, _ = await query(
+        "SELECT COUNT(*) FROM user_wishes WHERE sender_tg_id=? AND created_at>?",
+        (sender_tg_id, time.time() - window_seconds),
+    )
+    return int(rows[0][0]) if rows else 0
+
+
+async def create_user_wish(
+    code: str,
+    sender_tg_id: int,
+    sender_name: str,
+    recipient_name: str,
+    message: str,
+):
+    await query(
+        "INSERT INTO user_wishes(code, sender_tg_id, sender_name, recipient_name, message, created_at, views_count) "
+        "VALUES(?, ?, ?, ?, ?, ?, 0)",
+        (code, sender_tg_id, sender_name, recipient_name, message, time.time()),
+    )
+
+
+async def get_user_wish(code: str):
+    rows, _ = await query(
+        "SELECT code, sender_tg_id, sender_name, recipient_name, message, created_at, views_count "
+        "FROM user_wishes WHERE code=?",
+        (code,),
+    )
+    if not rows:
+        return None
+    r = rows[0]
+    return {
+        "code": r[0],
+        "sender_tg_id": r[1],
+        "sender_name": r[2],
+        "recipient_name": r[3],
+        "message": r[4],
+        "created_at": r[5],
+        "views_count": int(r[6] or 0),
+    }
+
+
+async def increment_wish_views(code: str):
+    await query(
+        "UPDATE user_wishes SET views_count = COALESCE(views_count, 0) + 1 WHERE code=?",
+        (code,),
+    )

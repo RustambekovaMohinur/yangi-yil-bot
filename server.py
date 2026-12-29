@@ -1,4 +1,4 @@
-import hashlib, hmac, json, logging, time
+import hashlib, hmac, json, logging, os, secrets, time
 from pathlib import Path
 from urllib.parse import parse_qsl
 from aiohttp import web
@@ -6,6 +6,7 @@ import db
 
 INDEX = Path(__file__).parent / "webapp" / "index.html"
 BOT = web.AppKey("bot", object)
+BOT_USERNAME = os.getenv("BOT_USERNAME", "FullStackGirl_bot").lstrip("@")
 MOODS = ("", "🥰", "😊", "🥹", "🎉")
 
 def check_init_data(raw):
@@ -50,13 +51,55 @@ async def greeting(request):
     if left and not preview:
         return web.json_response({"locked": True, "left": left, "admin": admin})
     code = request.query.get("code", "")
+    if code.startswith("w_"):
+        wish = await db.get_user_wish(code[2:])
+        if wish:
+            await db.increment_wish_views(wish["code"])
+            if not admin:
+                await db.query("INSERT INTO opens VALUES(?,?,?)", (user["id"], code, time.time()))
+            return web.json_response({
+                "locked": False,
+                "is_user_wish": True,
+                "sender_name": wish["sender_name"],
+                "recipient_name": wish["recipient_name"],
+                "name": wish["recipient_name"],
+                "user_name": user.get("first_name", ""),
+                "message": wish["message"],
+                "word": s["word"],
+                "signature": wish["sender_name"] or "Yaqiningiz",
+                "views_count": wish["views_count"] + 1,
+            })
+
     rows, _ = await db.query("SELECT name, wish FROM links WHERE code=?", (code,))
     name, wish = rows[0] if rows else ("", "")
     if not admin:
         await db.query("INSERT INTO opens VALUES(?,?,?)", (user["id"], code, time.time()))
     return web.json_response({
-        "locked": False, "name": name, "user_name": user.get("first_name", ""),
+        "locked": False, "is_user_wish": False, "name": name, "user_name": user.get("first_name", ""),
         "message": wish or s["message"], "word": s["word"], "signature": s["signature"]})
+
+
+async def create_wish(request):
+    user = get_user(request)
+    try:
+        body = await request.json()
+        message = str(body["message"]).strip()
+        recipient_name = str(body.get("recipient_name", "")).strip()
+        sender_name = str(body.get("sender_name", "")).strip()
+    except (ValueError, KeyError, TypeError):
+        raise web.HTTPBadRequest()
+    if not 1 <= len(message) <= 1000 or len(recipient_name) > 60 or len(sender_name) > 60:
+        raise web.HTTPBadRequest()
+    if not sender_name:
+        sender_name = user.get("first_name") or "Yaqiningiz"
+    if await db.count_recent_user_wishes(user["id"], 60) >= 5:
+        raise web.HTTPTooManyRequests()
+    code = secrets.token_urlsafe(6)
+    await db.create_user_wish(code, user["id"], sender_name, recipient_name, message)
+    return web.json_response({
+        "code": code,
+        "share_url": f"https://t.me/{BOT_USERNAME}?start=w_{code}",
+    })
 
 async def reply(request):
     user = get_user(request)
@@ -85,7 +128,8 @@ def make_app(bot):
     app = web.Application(client_max_size=16 * 1024)
     app[BOT] = bot
     app.add_routes([web.get("/", index), web.get("/health", health),
-                    web.get("/api/greeting", greeting), web.post("/api/reply", reply)])
+                    web.get("/api/greeting", greeting), web.post("/api/reply", reply),
+                    web.post("/api/wishes", create_wish)])
     return app
 
 async def run_server():

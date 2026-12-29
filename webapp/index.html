@@ -47,6 +47,18 @@ button:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid
 #moods button{background:#ffffff22;font-size:24px;padding:6px 12px}
 #moods button[aria-pressed=true]{background:var(--gold)}
 textarea{width:100%;min-height:120px;border-radius:14px;border:0;padding:14px;margin-bottom:10px;font:inherit;color:var(--ink)}
+input.inp{width:100%;border-radius:12px;border:0;padding:11px 14px;margin-bottom:10px;font:inherit;color:var(--ink)}
+.actions{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.btn-soft{background:#ffffff20;color:#f3f6ff;border:1px solid var(--border)}
+.badge{display:inline-block;background:#ffc85733;color:#8e1c31;border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:6px}
+.modal{position:fixed;inset:0;z-index:10;background:#060a1fcc;backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.sheet{width:100%;max-width:430px;max-height:90vh;overflow:auto;background:#162257;border:1px solid var(--border);border-radius:22px;padding:20px;text-align:left}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sheet-head h2{font-size:20px;font-weight:400;margin:0}
+.close-x{background:var(--glass);color:#f3f6ff;padding:6px 12px;border-radius:10px}
+.link-box{background:#0b1233;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13px;word-break:break-all;margin:10px 0;color:var(--gold)}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap}
+.row-btns>*{flex:1;text-align:center}
 #note{min-height:1.4em;color:var(--gold);font-size:15px}
 @media(prefers-reduced-motion:reduce){.lit #flame{animation:none}}
 </style>
@@ -73,7 +85,10 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:0;padding:14px;ma
       <div class="cell"><b id="s">00</b><span>Soniya</span></div>
     </div>
     <p class="sub">2027-yil kirib kelganda o‘zi ochiladi ✨</p>
-    <button id="preview" hidden>👁 Preview (Admin)</button>
+    <div class="actions">
+      <button id="preview" hidden>👁 Preview (Admin)</button>
+      <button type="button" class="btn-soft open-wish">💌 Do‘stlarga tilak jo‘natish</button>
+    </div>
   </section>
 
   <section id="closed" hidden>
@@ -84,6 +99,7 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:0;padding:14px;ma
 
   <section id="open" hidden>
     <article id="card">
+      <div id="wish-from" class="badge" hidden></div>
       <h1 id="hello"></h1>
       <p id="msg"></p>
       <p class="word-label">2027 yil so‘zi</p>
@@ -102,7 +118,10 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:0;padding:14px;ma
       <p id="mini-note"></p>
     </div>
 
-    <button id="write">✉️ Mohinurga xat yozish</button>
+    <div class="actions">
+      <button type="button" class="open-wish">💌 Do‘stlarga tilak jo‘natish</button>
+      <button id="write" class="btn-soft">✉️ Mohinurga xat yozish</button>
+    </div>
     <div id="form" class="mini-box" hidden>
       <p class="mini-title">Kayfiyatingiz (ixtiyoriy)</p>
       <div id="moods"><button type="button" aria-pressed="false">🥰</button><button type="button" aria-pressed="false">😊</button><button type="button" aria-pressed="false">🥹</button><button type="button" aria-pressed="false">🎉</button></div>
@@ -111,6 +130,36 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:0;padding:14px;ma
     </div>
     <p id="note" role="status"></p>
   </section>
+
+  <div id="wish-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="wish-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="wish-title">💌 Do‘stlarga tilak jo‘natish</h2>
+        <button type="button" id="w-close" class="close-x" aria-label="Yopish">✕</button>
+      </div>
+      <div id="w-form">
+        <input id="w-to" class="inp" maxlength="60" placeholder="Do‘stingiz ismi (ixtiyoriy)">
+        <div class="chips" style="justify-content:flex-start;margin-bottom:10px">
+          <button type="button" class="chip w-preset" data-text="Yangi 2027 yilingiz muborak! Har kuningiz quvonch, omad va iliq lahzalarga to‘la bo‘lsin ✨">✨ Baxt va omad</button>
+          <button type="button" class="chip w-preset" data-text="2027-yilda eng katta orzularingiz ro‘yobga chiqsin, ishlaringizda ulkan zafarlar tilayman! 🚀">🚀 Katta yutuqlar</button>
+          <button type="button" class="chip w-preset" data-text="Xonadoningizga tinchlik, sog‘liq va cheksiz mehr tilayman. Yangi yil qutlug‘ bo‘lsin! 🤍">🤍 Sog‘lik va mehr</button>
+        </div>
+        <textarea id="w-msg" maxlength="1000" placeholder="Tilagingizni yozing…" aria-label="Do‘stingiz uchun tilak"></textarea>
+        <input id="w-from" class="inp" maxlength="60" placeholder="Kimdan? (ixtiyoriy)">
+        <button type="button" id="w-create" style="width:100%">Havola yaratish</button>
+      </div>
+      <div id="w-done" hidden>
+        <p class="sub" style="margin-bottom:6px">Shaxsiy tilak havolangiz tayyor ✨</p>
+        <div id="w-link" class="link-box"></div>
+        <div class="row-btns">
+          <a id="w-tg" class="btn" target="_blank" rel="noopener">📤 Telegram’da ulashish</a>
+          <button type="button" id="w-copy" class="btn-soft">📋 Havolani nusxalash</button>
+        </div>
+        <button type="button" id="w-again" class="btn-soft" style="width:100%;margin-top:10px">Yana tilak yaratish</button>
+      </div>
+      <p id="w-note" role="status" style="color:var(--gold);font-size:14px;margin:10px 0 0"></p>
+    </div>
+  </div>
 </main>
 <script>
 const tg = window.Telegram?.WebApp;
@@ -207,6 +256,12 @@ $("candle").onclick = () => {
 function reveal() {
   $("open").hidden = false;
   tg?.HapticFeedback?.notificationOccurred("success");
+  if (data.is_user_wish) {
+    $("wish-from").hidden = false;
+    $("wish-from").textContent = `💌 ${data.sender_name || "Yaqiningiz"}dan sizga 2027 tilagi`;
+  } else {
+    $("wish-from").hidden = true;
+  }
   $("hello").textContent = `Qadrli ${data.name || tg?.initDataUnsafe?.user?.first_name || data.user_name || "Yaqinim"}!`;
   $("word").textContent = data.word;
   $("sign").textContent = data.signature;
@@ -231,6 +286,43 @@ $("send").onclick = async () => {
     else $("note").textContent = r.status === 429 ? "Bir daqiqadan so‘ng yana yuboring." : "Yuborilmadi. Sahifani bot orqali qayta oching.";
   } catch { $("note").textContent = "Yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring."; }
   $("send").disabled = false;
+};
+
+const openModal = () => {
+  $("wish-modal").hidden = false;
+  $("w-note").textContent = "";
+  if (!$("w-from").value) $("w-from").value = tg?.initDataUnsafe?.user?.first_name || data?.user_name || "";
+};
+document.querySelectorAll(".open-wish").forEach(b => b.onclick = openModal);
+$("w-close").onclick = () => { $("wish-modal").hidden = true; };
+$("wish-modal").onclick = e => { if (e.target === $("wish-modal")) $("wish-modal").hidden = true; };
+document.querySelectorAll(".w-preset").forEach(b => b.onclick = () => { $("w-msg").value = b.dataset.text; });
+$("w-again").onclick = () => { $("w-done").hidden = true; $("w-form").hidden = false; $("w-msg").value = ""; $("w-to").value = ""; $("w-note").textContent = ""; };
+$("w-create").onclick = async () => {
+  const message = $("w-msg").value.trim();
+  const recipient_name = $("w-to").value.trim();
+  const sender_name = $("w-from").value.trim();
+  if (!message) { $("w-note").textContent = "Avval tilak matnini yozing."; return; }
+  $("w-create").disabled = true; $("w-note").textContent = "";
+  try {
+    const r = await api("/api/wishes", {method: "POST", body: JSON.stringify({recipient_name, message, sender_name})});
+    if (r.status === 429) { $("w-note").textContent = "Biroz kuting — bir daqiqada 5 tagacha tilak yaratish mumkin."; }
+    else if (!r.ok) { $("w-note").textContent = "Yaratib bo‘lmadi. Sahifani bot orqali qayta oching."; }
+    else {
+      const res = await r.json();
+      $("w-link").textContent = res.share_url;
+      const shareHref = `https://t.me/share/url?url=${encodeURIComponent(res.share_url)}&text=${encodeURIComponent("Sizga 2027-yil uchun maxsus tilak yubordim! ✨")}`;
+      $("w-tg").href = shareHref;
+      $("w-tg").onclick = e => { if (tg?.openTelegramLink) { e.preventDefault(); tg.openTelegramLink(shareHref); } };
+      $("w-copy").onclick = async () => {
+        try { await navigator.clipboard.writeText(res.share_url); $("w-note").textContent = "Havola nusxalandi 📋"; }
+        catch { $("w-note").textContent = "Havolani qo‘lda nusxalang."; }
+      };
+      $("w-form").hidden = true; $("w-done").hidden = false;
+      burst(60);
+    }
+  } catch { $("w-note").textContent = "Internetni tekshirib, qayta urinib ko‘ring."; }
+  $("w-create").disabled = false;
 };
 
 const cv = $("fx"), x = cv.getContext("2d");
