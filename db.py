@@ -19,6 +19,8 @@ DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 RUN_WEBAPP = os.getenv("RUN_WEBAPP", "1") != "0"
 DEV_MODE = os.getenv("DEV_MODE") == "1"
 
+OCCASIONS = ("new_year", "birthday", "eid", "custom")
+
 DEFAULTS = {
     "message": "Yangi 2027 yilingiz muborak bo‘lsin! Xonadoningizga tinchlik, sog‘liq va quvonch tilayman.",
     "signature": "Mohinur",
@@ -82,7 +84,7 @@ async def query(sql, args=()):
         pool = await _get_pool()
         pg_sql = _to_pg_placeholders(sql)
         async with pool.acquire() as conn:
-            if pg_sql.lstrip().upper().startswith("SELECT"):
+            if pg_sql.lstrip().upper().startswith(("SELECT", "PRAGMA")):
                 rows = await conn.fetch(pg_sql, *args)
                 return [tuple(r.values()) for r in rows], len(rows)
             status = await conn.execute(pg_sql, *args)
@@ -96,18 +98,44 @@ async def query(sql, args=()):
         return rows, cur.rowcount
 
 
+async def _ensure_column(table: str, col: str, col_def: str):
+    """Idempotently add a column on both PostgreSQL and SQLite."""
+    if DATABASE_URL:
+        await query(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col} {col_def}")
+        return
+    rows, _ = await query(f"PRAGMA table_info({table})")
+    existing = {r[1] for r in rows}
+    if col not in existing:
+        await query(f"ALTER TABLE {table} ADD COLUMN {col} {col_def}")
+
+
 async def init():
     for sql in (
         "CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT)",
         "CREATE TABLE IF NOT EXISTS links(code TEXT PRIMARY KEY, name TEXT, wish TEXT)",
         "CREATE TABLE IF NOT EXISTS opens(user_id BIGINT, code TEXT, ts DOUBLE PRECISION)",
-        "CREATE TABLE IF NOT EXISTS replies(user_id BIGINT, name TEXT, text TEXT, ts DOUBLE PRECISION)",
+        "CREATE TABLE IF NOT EXISTS replies("
+        "user_id BIGINT, name TEXT, text TEXT, ts DOUBLE PRECISION, mood TEXT DEFAULT '')",
+        "CREATE TABLE IF NOT EXISTS admin_replies("
+        "target_tg_id BIGINT, message TEXT, delivered INTEGER DEFAULT 1, "
+        "error TEXT DEFAULT '', created_at DOUBLE PRECISION)",
         "CREATE TABLE IF NOT EXISTS user_wishes("
         "code TEXT PRIMARY KEY, sender_tg_id BIGINT, sender_name TEXT, "
-        "recipient_name TEXT, message TEXT, created_at DOUBLE PRECISION, "
+        "recipient_name TEXT, recipient_username TEXT DEFAULT '', "
+        "occasion TEXT DEFAULT 'new_year', sticker TEXT DEFAULT 'sparkle', "
+        "message TEXT, is_secret INTEGER DEFAULT 0, max_views INTEGER, "
+        "fortune_note TEXT DEFAULT '', created_at DOUBLE PRECISION, "
         "views_count INTEGER DEFAULT 0)",
     ):
         await query(sql)
+
+    await _ensure_column("replies", "mood", "TEXT DEFAULT ''")
+    await _ensure_column("user_wishes", "occasion", "TEXT DEFAULT 'new_year'")
+    await _ensure_column("user_wishes", "recipient_username", "TEXT DEFAULT ''")
+    await _ensure_column("user_wishes", "sticker", "TEXT DEFAULT 'sparkle'")
+    await _ensure_column("user_wishes", "is_secret", "INTEGER DEFAULT 0")
+    await _ensure_column("user_wishes", "max_views", "INTEGER")
+    await _ensure_column("user_wishes", "fortune_note", "TEXT DEFAULT ''")
 
 
 async def settings():
@@ -133,16 +161,25 @@ def seconds_left(s):
     return max(0, int(parse_time(s["unlock"]).timestamp() - time.time() + 0.999))
 
 
-async def add_reply(user_id, name, text):
+async def add_reply(user_id, name, text, mood=""):
     """Atomic rate limit: one reply per 60 seconds per user."""
     now = time.time()
     _, count = await query(
-        "INSERT INTO replies(user_id, name, text, ts) "
-        "SELECT CAST(? AS BIGINT), CAST(? AS TEXT), CAST(? AS TEXT), CAST(? AS DOUBLE PRECISION) "
+        "INSERT INTO replies(user_id, name, text, ts, mood) "
+        "SELECT CAST(? AS BIGINT), CAST(? AS TEXT), CAST(? AS TEXT), "
+        "CAST(? AS DOUBLE PRECISION), CAST(? AS TEXT) "
         "WHERE NOT EXISTS (SELECT 1 FROM replies WHERE user_id=? AND ts>?)",
-        (user_id, name, text, now, user_id, now - 60),
+        (user_id, name, text, now, mood, user_id, now - 60),
     )
     return count == 1
+
+
+async def log_admin_reply(target_tg_id: int, message: str, delivered: bool, error: str = ""):
+    await query(
+        "INSERT INTO admin_replies(target_tg_id, message, delivered, error, created_at) "
+        "VALUES(?, ?, ?, ?, ?)",
+        (target_tg_id, message, 1 if delivered else 0, error[:300], time.time()),
+    )
 
 
 async def count_recent_user_wishes(sender_tg_id: int, window_seconds: int = 60) -> int:
@@ -159,17 +196,41 @@ async def create_user_wish(
     sender_name: str,
     recipient_name: str,
     message: str,
+    occasion: str = "new_year",
+    recipient_username: str = "",
+    sticker: str = "sparkle",
+    is_secret: bool = False,
+    max_views: int | None = None,
+    fortune_note: str = "",
 ):
     await query(
-        "INSERT INTO user_wishes(code, sender_tg_id, sender_name, recipient_name, message, created_at, views_count) "
-        "VALUES(?, ?, ?, ?, ?, ?, 0)",
-        (code, sender_tg_id, sender_name, recipient_name, message, time.time()),
+        "INSERT INTO user_wishes("
+        "code, sender_tg_id, sender_name, recipient_name, recipient_username, "
+        "occasion, sticker, message, is_secret, max_views, fortune_note, created_at, views_count"
+        ") VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)",
+        (
+            code,
+            sender_tg_id,
+            sender_name,
+            recipient_name,
+            recipient_username,
+            occasion,
+            sticker,
+            message,
+            1 if is_secret else 0,
+            max_views,
+            fortune_note,
+            time.time(),
+        ),
     )
 
 
 async def get_user_wish(code: str):
     rows, _ = await query(
-        "SELECT code, sender_tg_id, sender_name, recipient_name, message, created_at, views_count "
+        "SELECT code, sender_tg_id, sender_name, recipient_name, "
+        "COALESCE(recipient_username, ''), COALESCE(occasion, 'new_year'), "
+        "COALESCE(sticker, 'sparkle'), message, COALESCE(is_secret, 0), "
+        "max_views, COALESCE(fortune_note, ''), created_at, COALESCE(views_count, 0) "
         "FROM user_wishes WHERE code=?",
         (code,),
     )
@@ -181,14 +242,94 @@ async def get_user_wish(code: str):
         "sender_tg_id": r[1],
         "sender_name": r[2],
         "recipient_name": r[3],
-        "message": r[4],
-        "created_at": r[5],
-        "views_count": int(r[6] or 0),
+        "recipient_username": r[4],
+        "occasion": r[5],
+        "sticker": r[6],
+        "message": r[7],
+        "is_secret": bool(r[8]),
+        "max_views": r[9],
+        "fortune_note": r[10],
+        "created_at": r[11],
+        "views_count": int(r[12] or 0),
     }
 
 
-async def increment_wish_views(code: str):
+async def consume_user_wish_view(code: str):
+    """Atomically increment wish views and enforce max_views (e.g. one-time secret wish)."""
+    wish = await get_user_wish(code)
+    if not wish:
+        return None
+    max_views = wish["max_views"]
+    if max_views is not None:
+        _, updated = await query(
+            "UPDATE user_wishes SET views_count = COALESCE(views_count, 0) + 1 "
+            "WHERE code=? AND COALESCE(views_count, 0) < ?",
+            (code, int(max_views)),
+        )
+        if updated == 0:
+            return {"expired": True, "views_count": wish["views_count"]}
+        return {"expired": False, "views_count": wish["views_count"] + 1}
+
     await query(
         "UPDATE user_wishes SET views_count = COALESCE(views_count, 0) + 1 WHERE code=?",
         (code,),
     )
+    return {"expired": False, "views_count": wish["views_count"] + 1}
+
+
+async def get_admin_stats():
+    rows, _ = await query(
+        "SELECT "
+        "(SELECT COUNT(*) FROM user_wishes), "
+        "(SELECT COALESCE(SUM(views_count), 0) FROM user_wishes), "
+        "(SELECT COUNT(*) FROM replies), "
+        "(SELECT COUNT(*) FROM opens), "
+        "(SELECT COUNT(DISTINCT user_id) FROM opens)"
+    )
+    t = rows[0] if rows else (0, 0, 0, 0, 0)
+    occ_rows, _ = await query(
+        "SELECT COALESCE(occasion, 'new_year'), COUNT(*) "
+        "FROM user_wishes GROUP BY COALESCE(occasion, 'new_year')"
+    )
+    reply_rows, _ = await query(
+        "SELECT user_id, name, text, ts, COALESCE(mood, '') "
+        "FROM replies ORDER BY ts DESC LIMIT 15"
+    )
+    wish_rows, _ = await query(
+        "SELECT code, sender_name, recipient_name, COALESCE(occasion, 'new_year'), "
+        "COALESCE(views_count, 0), COALESCE(is_secret, 0), max_views, created_at "
+        "FROM user_wishes ORDER BY created_at DESC LIMIT 15"
+    )
+    return {
+        "totals": {
+            "wishes": int(t[0] or 0),
+            "views": int(t[1] or 0),
+            "replies": int(t[2] or 0),
+            "opens": int(t[3] or 0),
+            "unique_people": int(t[4] or 0),
+        },
+        "by_occasion": {str(r[0]): int(r[1]) for r in occ_rows},
+        "recent_replies": [
+            {
+                "sender_tg_id": r[0],
+                "sender_name": r[1] or "Foydalanuvchi",
+                "message": r[2],
+                "created_at": r[3],
+                "mood": r[4],
+            }
+            for r in reply_rows
+        ],
+        "recent_wishes": [
+            {
+                "code": r[0],
+                "sender_name": r[1],
+                "recipient_name": r[2],
+                "occasion": r[3],
+                "views_count": int(r[4] or 0),
+                "is_secret": bool(r[5]),
+                "max_views": r[6],
+                "created_at": r[7],
+            }
+            for r in wish_rows
+        ],
+    }

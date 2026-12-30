@@ -1,21 +1,40 @@
-import asyncio, logging, secrets
+import asyncio
+import logging
+import re
+import secrets
 from urllib.parse import quote, urlencode
+
 from aiohttp import web
 from aiogram import Bot, Dispatcher, F, Router
+from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, InlineKeyboardButton as Btn, InlineKeyboardMarkup as Markup, Message, WebAppInfo
+
 import db
 from server import make_app
 
 SHARED = "newyear2027"
+OCCASION_UZ = {
+    "new_year": "Yangi yil",
+    "birthday": "Tug‘ilgan kun",
+    "eid": "Hayit",
+    "custom": "Bayram",
+}
+
 router = Router()
 router.message.filter(F.chat.type == "private")
 admin = F.from_user.id == db.ADMIN_ID
 
+
 class Edit(StatesGroup):
     value = State()
+
+
+class ReplyTo(StatesGroup):
+    text = State()
+
 
 PROMPTS = {
     "message": "Yangi umumiy tilak matnini yuboring (1500 belgigacha).",
@@ -24,6 +43,24 @@ PROMPTS = {
     "unlock": "Vaqtni yuboring: 2026-12-31 23:59:59",
     "link": "Shunday yuboring: Ism | shaxsiy tilak (tilak ixtiyoriy)",
 }
+
+
+async def deliver_admin_reply(bot: Bot, target_tg_id: int, text: str) -> tuple[bool, str]:
+    try:
+        await bot.send_message(target_tg_id, f"💌 Mohinurdan javob:\n\n{text}")
+        await db.log_admin_reply(target_tg_id, text, True)
+        return True, "Javob muvaffaqiyatli yuborildi ✅"
+    except TelegramForbiddenError as exc:
+        await db.log_admin_reply(target_tg_id, text, False, str(exc))
+        return False, "Yuborib bo‘lmadi: foydalanuvchi botni bloklagan."
+    except TelegramBadRequest as exc:
+        await db.log_admin_reply(target_tg_id, text, False, str(exc))
+        return False, "Yuborib bo‘lmadi: foydalanuvchi topilmadi yoki botga /start bosmagan."
+    except Exception as exc:
+        logging.exception("Admin reply delivery failed")
+        await db.log_admin_reply(target_tg_id, text, False, str(exc))
+        return False, "Yuborishda kutilmagan xatolik yuz berdi."
+
 
 async def panel(m: Message):
     s = await db.settings()
@@ -41,14 +78,33 @@ async def panel(m: Message):
     kb = Markup(inline_keyboard=rows)
     await m.answer(
         f"⚙️ Admin panel\nHolat: {status}\nOchilish: {s['unlock']}\n"
-        f"So‘z: {s['word']}\nImzo: {s['signature']}\n\n{s['message']}",
+        f"So‘z: {s['word']}\nImzo: {s['signature']}\n\n{s['message']}\n\n"
+        f"💬 Javob berish: xabarga Reply qiling, «✉️ Javob berish» tugmasini bosing "
+        f"yoki /reply <user_id> <matn> yuboring.",
         reply_markup=kb,
     )
+
 
 @router.message(Command("admin"), admin)
 async def admin_cmd(m: Message, state: FSMContext):
     await state.clear()
     await panel(m)
+
+
+@router.message(Command("reply"), admin)
+async def reply_cmd(m: Message, command: CommandObject, state: FSMContext, bot: Bot):
+    await state.clear()
+    raw = (command.args or "").strip()
+    parts = raw.split(maxsplit=1)
+    if len(parts) < 2 or not parts[0].lstrip("-").isdigit():
+        return await m.answer("Foydalanish: /reply <user_id> <matn>")
+    target_id = int(parts[0])
+    text = parts[1].strip()
+    if not text:
+        return await m.answer("Javob matni bo‘sh bo‘lmasin.")
+    _, msg = await deliver_admin_reply(bot, target_id, text)
+    await m.answer(msg)
+
 
 @router.message(CommandStart())
 async def start(m: Message, command: CommandObject, state: FSMContext, bot: Bot):
@@ -64,23 +120,42 @@ async def start(m: Message, command: CommandObject, state: FSMContext, bot: Bot)
     ])
     name = m.from_user.first_name or "Yaqinim"
     if code.startswith("w_"):
-        text = (
-            f"Salom, {name}! 💌\nDo‘stingiz sizga 2027-yil uchun shaxsiy Yangi yil tilagi yubordi! "
-            f"Pastdagi tugma orqali ochib ko‘ring ✨"
-        )
+        wish = await db.get_user_wish(code[2:])
+        if wish:
+            occ = OCCASION_UZ.get(wish["occasion"], "Bayram")
+            sender = wish["sender_name"] or "Yaqiningiz"
+            text = (
+                f"Salom, {name}! 💌\n"
+                f"{sender} sizga {occ} munosabati bilan samimiy tilak yubordi. "
+                f"Pastdagi tugma orqali ochib ko‘ring ✨"
+            )
+        else:
+            text = (
+                f"Salom, {name}! 💌\n"
+                f"Do‘stingiz sizga 2027-yil uchun shaxsiy tilak yubordi! "
+                f"Pastdagi tugma orqali ochib ko‘ring ✨"
+            )
     else:
         text = (
-            f"Salom, {name}! ✨\nSizga 2027-yil uchun iliq Yangi yil tilagi tayyorlangan. "
+            f"Salom, {name}! ✨\n"
+            f"Sizga 2027-yil uchun iliq Yangi yil tilagi tayyorlangan. "
             f"Pastdagi tugma orqali ochib ko‘ring:"
         )
     await m.answer(text, reply_markup=kb)
     if m.from_user.id == db.ADMIN_ID and not command.args:
         await panel(m)
 
+
 @router.callback_query(admin)
 async def buttons(c: CallbackQuery, state: FSMContext, bot: Bot):
     await c.answer()
     await state.clear()
+    if c.data.startswith("reply_to:"):
+        target_id = int(c.data.split(":", 1)[1])
+        await state.set_state(ReplyTo.text)
+        await state.update_data(target_tg_id=target_id)
+        await c.message.answer(f"ID {target_id} uchun javob matnini yozing.\nBekor qilish: /admin")
+        return
     if c.data.startswith("edit:"):
         key = c.data.split(":")[1]
         await state.set_state(Edit.value)
@@ -94,18 +169,34 @@ async def buttons(c: CallbackQuery, state: FSMContext, bot: Bot):
         username = (await bot.me()).username
         await c.message.answer(f"https://t.me/{username}?start={SHARED}")
     elif c.data == "stats":
-        rows, _ = await db.query(
-            "SELECT (SELECT COUNT(*) FROM opens), (SELECT COUNT(DISTINCT user_id) FROM opens), "
-            "(SELECT COUNT(*) FROM replies)")
-        total, people, replies = rows[0]
-        await c.message.answer(f"📊 Statistika\nOchilgan: {total}\nOdamlar: {people}\nJavoblar: {replies}")
+        st = await db.get_admin_stats()
+        t = st["totals"]
+        await c.message.answer(
+            f"📊 Statistika\n"
+            f"Tilaklar: {t['wishes']}\n"
+            f"Tilak ko‘rishlar: {t['views']}\n"
+            f"Ochilgan: {t['opens']} ({t['unique_people']} kishi)\n"
+            f"Javoblar: {t['replies']}"
+        )
     elif c.data == "replies":
-        rows, _ = await db.query("SELECT name, text FROM replies ORDER BY ts DESC LIMIT 5")
+        rows, _ = await db.query("SELECT user_id, name, text FROM replies ORDER BY ts DESC LIMIT 5")
         if not rows:
             await c.message.answer("Hozircha xatlar yo‘q.")
         else:
-            body = "\n\n".join(f"👤 {r[0] or 'Foydalanuvchi'}:\n{r[1]}" for r in rows)
+            body = "\n\n".join(f"👤 {r[1] or 'Foydalanuvchi'} (ID: {r[0]}):\n{r[2]}" for r in rows)
             await c.message.answer(f"💌 So‘nggi xatlar:\n\n{body}")
+
+
+@router.message(ReplyTo.text, admin, F.text)
+async def send_pending_reply(m: Message, state: FSMContext, bot: Bot):
+    target_id = (await state.get_data())["target_tg_id"]
+    text = m.text.strip()
+    if not text:
+        return await m.answer("Javob matni bo‘sh bo‘lmasin.")
+    _, msg = await deliver_admin_reply(bot, target_id, text)
+    await state.clear()
+    await m.answer(msg)
+
 
 @router.message(Edit.value, admin, F.text)
 async def save(m: Message, state: FSMContext, bot: Bot):
@@ -131,6 +222,21 @@ async def save(m: Message, state: FSMContext, bot: Bot):
     await state.clear()
     await panel(m)
 
+
+@router.message(admin, F.reply_to_message, F.text)
+async def reply_to_forwarded(m: Message, bot: Bot):
+    src = m.reply_to_message.text or m.reply_to_message.caption or ""
+    match = re.search(r"ID:\s*(-?\d+)", src)
+    if not match:
+        return
+    target_id = int(match.group(1))
+    text = m.text.strip()
+    if not text:
+        return
+    _, msg = await deliver_admin_reply(bot, target_id, text)
+    await m.answer(msg)
+
+
 async def main():
     logging.basicConfig(level=logging.INFO)
     logging.info(
@@ -153,6 +259,7 @@ async def main():
             await runner.cleanup()
         await bot.session.close()
         await db.close()
+
 
 if __name__ == "__main__":
     asyncio.run(main())

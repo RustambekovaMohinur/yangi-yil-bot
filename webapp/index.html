@@ -3,70 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>2027 tilagi — @FullStackGirl_bot</title>
+<title>Bayram tilagi — @FullStackGirl_bot</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--sky:#0d163d;--deep:#1e2c6d;--card:#f8faff;--ink:#131d47;--muted:#5b6794;--gold:#ffc857;--wax:#b3263e;--glass:#ffffff14;--border:#ffffff26}
+:root{--bg1:#273b8f;--bg2:#0d163d;--card:#f8faff;--ink:#131d47;--muted:#5b6794;--gold:#ffc857;--wax:#b3263e;--glass:#ffffff14;--border:#ffffff26}
+body[data-occasion="birthday"]{--bg1:#6c2463;--bg2:#1b0b2e;--gold:#ffd166;--wax:#c9184a}
+body[data-occasion="eid"]{--bg1:#165b53;--bg2:#082026;--gold:#f4d35e;--wax:#0f766e}
+body[data-occasion="custom"]{--bg1:#3b2d80;--bg2:#110d2e;--gold:#f9c74f;--wax:#6d28d9}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 15%,#273b8f 0%,var(--sky) 65%) fixed;color:#f3f6ff;font:16px/1.6 Georgia,serif;text-align:center}
-canvas{position:fixed;inset:0;pointer-events:none;z-index:2}
-main{position:relative;z-index:3;max-width:430px;margin:auto;padding:max(28px,env(safe-area-inset-top)) 18px calc(36px + env(safe-area-inset-bottom))}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 15%,var(--bg1) 0%,var(--bg2) 68%) fixed;color:#f3f6ff;font:16px/1.6 Georgia,serif;text-align:center;transition:background .5s}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:2}
+main{position:relative;z-index:3;max-width:440px;margin:auto;padding:max(22px,env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
-h1{font-size:28px;line-height:1.25;font-weight:400;margin:8px 0 12px}
-.sub{color:#cfd8ff;font-size:15px;margin:0 0 18px}
-button,.btn{display:inline-block;font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 20px;background:var(--gold);color:var(--sky);font-weight:600;text-decoration:none;transition:transform .15s,opacity .15s}
+h1{font-size:27px;line-height:1.25;font-weight:400;margin:8px 0 12px}
+.sub{color:#d8e0ff;font-size:15px;margin:0 0 16px}
+button,.btn{display:inline-block;font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 18px;background:var(--gold);color:#111936;font-weight:600;text-decoration:none;transition:transform .15s,opacity .15s}
 button:active,.btn:active{transform:scale(.97)}
 button:disabled{opacity:.5;cursor:default}
-button:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.topbar{display:flex;justify-content:flex-end;margin-bottom:8px}
-#sound{background:var(--glass);color:#f3f6ff;border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:400}
-.glass{background:var(--glass);border:1px solid var(--border);border-radius:20px;padding:24px 18px;backdrop-filter:blur(8px)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+button:focus-visible,textarea:focus-visible,input:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.pill-btn{background:var(--glass);color:#f3f6ff;border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:400}
+.glass{background:var(--glass);border:1px solid var(--border);border-radius:20px;padding:22px 16px;backdrop-filter:blur(8px)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
 .cell{background:#0b1233aa;border:1px solid var(--border);border-radius:14px;padding:10px 4px}
 .cell b{display:block;font-size:24px;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}
 .cell span{font-size:12px;color:#cfd8ff}
-#candle{display:block;margin:20px auto 10px;width:180px;height:220px;position:relative;background:none;padding:0;border-radius:90px}
-#candle:disabled{opacity:1}
-#wax{position:absolute;bottom:0;left:60px;width:60px;height:126px;border-radius:12px 12px 6px 6px;background:linear-gradient(90deg,#b3263e,#e0526a,#8e1c31);box-shadow:0 8px 24px #00000044}
-#wick{position:absolute;bottom:124px;left:88px;width:4px;height:16px;background:#333}
-#flame{position:absolute;bottom:136px;left:72px;width:36px;height:58px;border-radius:50% 50% 45% 45%/65% 65% 35% 35%;background:radial-gradient(at 50% 75%,#fff 20%,#ffc857 50%,#ff6b35);box-shadow:0 0 40px 18px #ffc85788,0 0 100px 50px #ff8c3544;opacity:0;scale:.2;transition:.8s;transform-origin:bottom}
-.lit #flame{opacity:1;scale:1;animation:flicker .7s ease-in-out infinite alternate}
-@keyframes flicker{to{transform:scale(.92,1.07) rotate(3deg)}}
-#card{background:var(--card);color:var(--ink);border-radius:10px 10px 26px 26px;padding:26px 20px;margin-bottom:18px;box-shadow:0 18px 40px #060a1f66}
-#msg{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;min-height:3.5em;margin:14px 0}
-.word-label{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
-#word{font-size:40px;color:var(--wax);margin:0 0 10px;overflow-wrap:anywhere;line-height:1.15}
+#gift{display:block;margin:18px auto 12px;width:190px;height:190px;position:relative;background:none;padding:0;border-radius:28px}
+#gift-box{position:absolute;bottom:14px;left:25px;width:140px;height:112px;border-radius:14px;background:linear-gradient(135deg,var(--wax),#7a1629);box-shadow:0 16px 36px #00000055;transition:transform .5s}
+#gift-lid{position:absolute;top:38px;left:18px;width:154px;height:34px;border-radius:10px;background:linear-gradient(135deg,#d63c56,var(--wax));box-shadow:0 8px 18px #00000044;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#rib-v{position:absolute;top:38px;left:85px;width:20px;height:138px;background:linear-gradient(90deg,#ffd97d,var(--gold));border-radius:6px}
+#rib-h{position:absolute;top:106px;left:25px;width:140px;height:18px;background:linear-gradient(180deg,#ffd97d,var(--gold))}
+#seal{position:absolute;top:18px;left:67px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,var(--gold));color:#111936;font-size:28px;line-height:56px;box-shadow:0 0 28px #ffc85788;transition:transform .6s,opacity .5s}
+.opened #gift-lid{transform:translateY(-36px) rotate(-10deg)}
+.opened #seal{transform:scale(1.25);opacity:0}
+.opened #gift-box{transform:scale(.96)}
+#card{background:var(--card);color:var(--ink);border-radius:12px 12px 26px 26px;padding:24px 18px;margin-bottom:16px;box-shadow:0 18px 40px #060a1f66}
+#msg{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;min-height:3em;margin:12px 0}
+.word-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+#word{font-size:36px;color:var(--wax);margin:0 0 8px;overflow-wrap:anywhere;line-height:1.15}
 #sign{text-align:right;font-style:italic;color:var(--muted);margin:0}
-.mini-box{background:var(--glass);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:18px}
-.mini-title{font-size:14px;color:#cfd8ff;margin:0 0 10px}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.chip{background:#ffffff1a;color:#f3f6ff;border:1px solid var(--border);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:400}
-.chip[aria-pressed=true]{background:var(--gold);color:var(--sky);border-color:var(--gold);font-weight:600}
-#mini-note{font-size:14px;color:var(--gold);margin:10px 0 0;min-height:1.4em}
-#moods{display:flex;justify-content:center;gap:10px;margin-bottom:12px}
-#moods button{background:#ffffff22;font-size:24px;padding:6px 12px}
+.badge{display:inline-block;background:#ffc85733;color:var(--wax);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:6px;font-weight:600}
+.fortune{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:#eef2ff;color:#1e293b;font-size:14px;text-align:left;border-left:4px solid var(--gold)}
+.mini-box{background:var(--glass);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:14px}
+.mini-title{font-size:14px;color:#d8e0ff;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.chip{background:#ffffff1a;color:#f3f6ff;border:1px solid var(--border);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:400}
+.chip[aria-pressed=true]{background:var(--gold);color:#111936;border-color:var(--gold);font-weight:600}
+#mini-note{font-size:14px;color:var(--gold);margin:10px 0 0;min-height:1.3em}
+#moods{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
+#moods button{background:#ffffff22;font-size:22px;padding:6px 12px}
 #moods button[aria-pressed=true]{background:var(--gold)}
-textarea{width:100%;min-height:120px;border-radius:14px;border:0;padding:14px;margin-bottom:10px;font:inherit;color:var(--ink)}
-input.inp{width:100%;border-radius:12px;border:0;padding:11px 14px;margin-bottom:10px;font:inherit;color:var(--ink)}
-.actions{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
-.btn-soft{background:#ffffff20;color:#f3f6ff;border:1px solid var(--border)}
-.badge{display:inline-block;background:#ffc85733;color:#8e1c31;border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:6px}
-.modal{position:fixed;inset:0;z-index:10;background:#060a1fcc;backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:16px}
-.sheet{width:100%;max-width:430px;max-height:90vh;overflow:auto;background:#162257;border:1px solid var(--border);border-radius:22px;padding:20px;text-align:left}
-.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.sheet-head h2{font-size:20px;font-weight:400;margin:0}
-.close-x{background:var(--glass);color:#f3f6ff;padding:6px 12px;border-radius:10px}
-.link-box{background:#0b1233;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13px;word-break:break-all;margin:10px 0;color:var(--gold)}
+textarea,input.inp{width:100%;border-radius:12px;border:0;padding:11px 13px;margin-bottom:10px;font:inherit;color:var(--ink)}
+textarea{min-height:105px}
+.actions{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
 .row-btns{display:flex;gap:8px;flex-wrap:wrap}
 .row-btns>*{flex:1;text-align:center}
+.btn-soft{background:#ffffff20;color:#f3f6ff;border:1px solid var(--border)}
+.modal{position:fixed;inset:0;z-index:10;background:#060a1fd0;backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.sheet{width:100%;max-width:440px;max-height:92vh;overflow:auto;background:#162257;border:1px solid var(--border);border-radius:22px;padding:18px;text-align:left}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sheet-head h2{font-size:19px;font-weight:400;margin:0}
+.close-x{background:var(--glass);color:#f3f6ff;padding:6px 12px;border-radius:10px}
+.link-box{background:#0b1233;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13px;word-break:break-all;margin:10px 0;color:var(--gold)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffffff12;border:1px solid var(--border);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:14px}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:#0b1233aa;border:1px solid var(--border);border-radius:14px;padding:10px}
+.kpi b{display:block;font-size:22px;color:var(--gold)}
+.kpi span{font-size:12px;color:#cfd8ff}
+.admin-item{background:#0b123399;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;text-align:left;font-size:13px}
+.admin-reply-row{display:flex;gap:6px;margin-top:6px}
+.admin-reply-row input{flex:1;margin:0;padding:8px 10px;font-size:13px}
+.admin-reply-row button{padding:8px 12px;font-size:13px}
 #note{min-height:1.4em;color:var(--gold);font-size:15px}
-@media(prefers-reduced-motion:reduce){.lit #flame{animation:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <canvas id="fx"></canvas>
 <main>
-  <div class="topbar"><button id="sound" type="button" aria-pressed="false">🔇 Ovoz: o‘chiq</button></div>
+  <div class="topbar">
+    <button id="admin-tab" type="button" class="pill-btn" hidden>⚙️ Admin</button>
+    <button id="sound" type="button" class="pill-btn" aria-pressed="false" style="margin-left:auto">🔇 Ovoz: o‘chiq</button>
+  </div>
   <p id="status" role="status">Yuklanmoqda…</p>
   <button id="retry" hidden>Qayta urinish</button>
 
@@ -74,6 +92,12 @@ input.inp{width:100%;border-radius:12px;border:0;padding:11px 14px;margin-bottom
     <h1>2027 Yangi yil tilagi ✨</h1>
     <p class="sub">Bu maxsus tilak xati Telegram ichida — <b>@FullStackGirl_bot</b> orqali ochilganda sizning ismingiz bilan shaxsiylashadi.</p>
     <a class="btn" href="https://t.me/FullStackGirl_bot?start=newyear2027">🎁 Telegramda ochish</a>
+  </section>
+
+  <section id="expired" class="glass" hidden>
+    <h1>Maxfiy tilak allaqachon ochildi 🔒</h1>
+    <p class="sub">Bu 1 martalik maxfiy sovg‘a avval ochilgani uchun qayta ko‘rib bo‘lmaydi. Siz ham yaqinlaringizga yangi tilak yuborishingiz mumkin!</p>
+    <button type="button" class="open-wish">💌 Yangi tilak yaratish</button>
   </section>
 
   <section id="lock" class="glass" hidden>
@@ -87,25 +111,35 @@ input.inp{width:100%;border-radius:12px;border:0;padding:11px 14px;margin-bottom
     <p class="sub">2027-yil kirib kelganda o‘zi ochiladi ✨</p>
     <div class="actions">
       <button id="preview" hidden>👁 Preview (Admin)</button>
-      <button type="button" class="btn-soft open-wish">💌 Do‘stlarga tilak jo‘natish</button>
+      <button type="button" class="btn-soft open-wish">💌 Yaqinga tilak jo‘natish</button>
     </div>
   </section>
 
   <section id="closed" hidden>
-    <h1 id="invite">Shamni yoqing ✨</h1>
-    <button id="candle" aria-label="Shamni yoqish"><span id="flame"></span><span id="wick"></span><span id="wax"></span></button>
-    <p id="hint" class="sub">Tilakni ochish uchun shamga teging</p>
+    <h1 id="invite">Sizga bayram sovg‘asi bor ✨</h1>
+    <button id="gift" aria-label="Sovg‘ani ochish">
+      <span id="gift-box"></span><span id="rib-v"></span><span id="rib-h"></span><span id="gift-lid"></span><span id="seal">✨</span>
+    </button>
+    <p id="hint" class="sub">Sovg‘ani ochish uchun qutiga bosing</p>
   </section>
 
   <section id="open" hidden>
     <article id="card">
-      <div id="wish-from" class="badge" hidden></div>
+      <div id="wish-badge" class="badge" hidden></div>
       <h1 id="hello"></h1>
       <p id="msg"></p>
-      <p class="word-label">2027 yil so‘zi</p>
+      <div id="fortune" class="fortune" hidden></div>
+      <p id="word-wrap" class="word-label">2027 yil so‘zi</p>
       <p id="word"></p>
       <p id="sign"></p>
     </article>
+
+    <div class="actions">
+      <div class="row-btns">
+        <button type="button" id="save-card" class="btn-soft">🖼 Karta qilib saqlash</button>
+        <button type="button" class="open-wish">💌 Yaqinga jo‘natish</button>
+      </div>
+    </div>
 
     <div class="mini-box">
       <p class="mini-title">2027 kayfiyat / mini-tilak kartasi</p>
@@ -118,34 +152,62 @@ input.inp{width:100%;border-radius:12px;border:0;padding:11px 14px;margin-bottom
       <p id="mini-note"></p>
     </div>
 
-    <div class="actions">
-      <button type="button" class="open-wish">💌 Do‘stlarga tilak jo‘natish</button>
-      <button id="write" class="btn-soft">✉️ Mohinurga xat yozish</button>
-    </div>
+    <button id="write" class="btn-soft" style="width:100%;margin-bottom:10px">✉️ Mohinurga xat yozish</button>
     <div id="form" class="mini-box" hidden>
       <p class="mini-title">Kayfiyatingiz (ixtiyoriy)</p>
       <div id="moods"><button type="button" aria-pressed="false">🥰</button><button type="button" aria-pressed="false">😊</button><button type="button" aria-pressed="false">🥹</button><button type="button" aria-pressed="false">🎉</button></div>
       <textarea id="text" maxlength="1000" placeholder="Xatingizni shu yerga yozing…" aria-label="Xat matni"></textarea>
-      <button id="send">Xatni yuborish</button>
+      <button id="send" style="width:100%">Xatni yuborish</button>
     </div>
     <p id="note" role="status"></p>
+  </section>
+
+  <section id="admin-view" class="glass" hidden>
+    <div class="sheet-head">
+      <h2>⚙️ Admin panel</h2>
+      <button type="button" id="admin-back" class="close-x">Orqaga</button>
+    </div>
+    <div id="admin-kpis" class="kpi-grid"></div>
+    <div id="admin-occ" class="mini-box" style="text-align:left;font-size:13px"></div>
+    <p class="mini-title" style="text-align:left">💌 So‘nggi xatlar (javob yozish)</p>
+    <div id="admin-replies"></div>
+    <p class="mini-title" style="text-align:left;margin-top:12px">🎁 So‘nggi yaratilgan tilaklar</p>
+    <div id="admin-wishes"></div>
   </section>
 
   <div id="wish-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="wish-title">
     <div class="sheet">
       <div class="sheet-head">
-        <h2 id="wish-title">💌 Do‘stlarga tilak jo‘natish</h2>
+        <h2 id="wish-title">💌 Yaqinga tilak jo‘natish</h2>
         <button type="button" id="w-close" class="close-x" aria-label="Yopish">✕</button>
       </div>
       <div id="w-form">
-        <input id="w-to" class="inp" maxlength="60" placeholder="Do‘stingiz ismi (ixtiyoriy)">
-        <div class="chips" style="justify-content:flex-start;margin-bottom:10px">
-          <button type="button" class="chip w-preset" data-text="Yangi 2027 yilingiz muborak! Har kuningiz quvonch, omad va iliq lahzalarga to‘la bo‘lsin ✨">✨ Baxt va omad</button>
-          <button type="button" class="chip w-preset" data-text="2027-yilda eng katta orzularingiz ro‘yobga chiqsin, ishlaringizda ulkan zafarlar tilayman! 🚀">🚀 Katta yutuqlar</button>
-          <button type="button" class="chip w-preset" data-text="Xonadoningizga tinchlik, sog‘liq va cheksiz mehr tilayman. Yangi yil qutlug‘ bo‘lsin! 🤍">🤍 Sog‘lik va mehr</button>
+        <p class="mini-title" style="margin-bottom:6px">Munosabat</p>
+        <div id="w-occ" class="chips" style="justify-content:flex-start;margin-bottom:10px">
+          <button type="button" class="chip" data-occ="new_year" aria-pressed="true">🎄 Yangi yil</button>
+          <button type="button" class="chip" data-occ="birthday" aria-pressed="false">🎂 Tug‘ilgan kun</button>
+          <button type="button" class="chip" data-occ="eid" aria-pressed="false">🌙 Hayit</button>
+          <button type="button" class="chip" data-occ="custom" aria-pressed="false">✨ Boshqa</button>
         </div>
-        <textarea id="w-msg" maxlength="1000" placeholder="Tilagingizni yozing…" aria-label="Do‘stingiz uchun tilak"></textarea>
+        <p class="mini-title" style="margin-bottom:6px">Stiker</p>
+        <div id="w-stk" class="chips" style="justify-content:flex-start;margin-bottom:10px">
+          <button type="button" class="chip" data-stk="sparkle" aria-pressed="true">✨</button>
+          <button type="button" class="chip" data-stk="gift" aria-pressed="false">🎁</button>
+          <button type="button" class="chip" data-stk="cake" aria-pressed="false">🎂</button>
+          <button type="button" class="chip" data-stk="moon" aria-pressed="false">🌙</button>
+          <button type="button" class="chip" data-stk="flower" aria-pressed="false">💐</button>
+          <button type="button" class="chip" data-stk="fire" aria-pressed="false">🔥</button>
+        </div>
+        <input id="w-to" class="inp" maxlength="60" placeholder="Do‘stingiz ismi (ixtiyoriy)">
+        <input id="w-user" class="inp" maxlength="64" placeholder="Telegram @username (ixtiyoriy)">
+        <div id="w-presets" class="chips" style="justify-content:flex-start;margin-bottom:10px"></div>
+        <textarea id="w-msg" maxlength="1000" placeholder="Tilagingizni yozing…" aria-label="Tilak matni"></textarea>
+        <input id="w-fortune" class="inp" maxlength="180" placeholder="Sovg‘a ichidagi kichik sir / maslahat (ixtiyoriy)">
         <input id="w-from" class="inp" maxlength="60" placeholder="Kimdan? (ixtiyoriy)">
+        <label class="toggle-row">
+          <span>🔒 Maxfiy (faqat 1 martalik ochish)</span>
+          <input id="w-secret" type="checkbox">
+        </label>
         <button type="button" id="w-create" style="width:100%">Havola yaratish</button>
       </div>
       <div id="w-done" hidden>
@@ -153,9 +215,10 @@ input.inp{width:100%;border-radius:12px;border:0;padding:11px 14px;margin-bottom
         <div id="w-link" class="link-box"></div>
         <div class="row-btns">
           <a id="w-tg" class="btn" target="_blank" rel="noopener">📤 Telegram’da ulashish</a>
-          <button type="button" id="w-copy" class="btn-soft">📋 Havolani nusxalash</button>
+          <button type="button" id="w-copy" class="btn-soft">📋 Nusxalash</button>
         </div>
-        <button type="button" id="w-again" class="btn-soft" style="width:100%;margin-top:10px">Yana tilak yaratish</button>
+        <a id="w-dm" class="btn btn-soft" style="width:100%;text-align:center;margin-top:8px" target="_blank" rel="noopener" hidden>💬 @username ga o‘tish</a>
+        <button type="button" id="w-again" class="btn-soft" style="width:100%;margin-top:8px">Yana tilak yaratish</button>
       </div>
       <p id="w-note" role="status" style="color:var(--gold);font-size:14px;margin:10px 0 0"></p>
     </div>
@@ -168,8 +231,29 @@ const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const code = params.get("code") || "";
 const isPreview = params.get("preview") === "1";
-const show = id => ["outside","lock","closed","open"].forEach(s => $(s).hidden = s !== id);
-let data, timer, soundOn = false, audioCtx = null;
+const OCC = {new_year:"🎄 Yangi yil",birthday:"🎂 Tug‘ilgan kun",eid:"🌙 Hayit",custom:"✨ Bayram"};
+const STK = {sparkle:"✨",gift:"🎁",cake:"🎂",moon:"🌙",flower:"💐",fire:"🔥"};
+const PRESETS = {
+  new_year:[
+    ["✨ Baxt va omad","Yangi 2027 yilingiz muborak! Har kuningiz quvonch, omad va iliq lahzalarga to‘la bo‘lsin ✨"],
+    ["🚀 Katta yutuqlar","2027-yilda eng katta orzularingiz ro‘yobga chiqsin, ishlaringizda ulkan zafarlar tilayman! 🚀"],
+    ["🤍 Sog‘lik va mehr","Xonadoningizga tinchlik, sog‘liq va cheksiz mehr tilayman. Yangi yil qutlug‘ bo‘lsin! 🤍"]
+  ],
+  birthday:[
+    ["🎂 Tug‘ilgan kun","Tug‘ilgan kuningiz muborak bo‘lsin! Hayotingiz doim quvonch, sog‘lik va yorqin lahzalarga boy bo‘lsin 🎂"],
+    ["🌟 Orzular ro‘yobi","Yangi yoshingiz sizga eng ezgu orzularingizni, baxt va muvaffaqiyatlarni olib kelsin ✨"]
+  ],
+  eid:[
+    ["🌙 Hayit muborak","Hayit ayyomingiz muborak bo‘lsin! Qalbingizga xotirjamlik, xonadoningizga baraka tilayman 🌙"],
+    ["🤲 Ezgu tilaklar","Barcha ezgu niyatlaringiz ijobat bo‘lsin, yaqinlaringiz bilan hamisha baxtli bo‘ling ✨"]
+  ],
+  custom:[
+    ["✨ Samimiy tilak","Sizga eng iliq va samimiy tilaklarimni yo‘llayman. Har doim kulib yuring ✨"],
+    ["💐 Rahmat va mehr","Hayotimda borligingiz uchun rahmat! Sizga hamisha omad va quvonch yor bo‘lsin 💐"]
+  ]
+};
+const show = id => ["outside","expired","lock","closed","open","admin-view"].forEach(s => $(s).hidden = s !== id);
+let data, timer, prevSection = "closed", soundOn = false, audioCtx = null;
 
 $("sound").onclick = () => {
   soundOn = !soundOn;
@@ -208,7 +292,16 @@ async function load(preview = isPreview) {
     return;
   }
   $("status").textContent = "";
-  if (!data.locked) return show("closed");
+  document.body.dataset.occasion = data.occasion || "new_year";
+  $("admin-tab").hidden = !data.admin;
+  if (data.expired) { prevSection = "expired"; return show("expired"); }
+  if (!data.locked) {
+    prevSection = "closed";
+    $("seal").textContent = STK[data.sticker] || "✨";
+    $("invite").textContent = `${OCC[data.occasion] || "✨ Bayram"} sovg‘asi tayyor`;
+    return show("closed");
+  }
+  prevSection = "lock";
   show("lock");
   $("preview").hidden = !data.admin;
   const end = Date.now() + data.left * 1000;
@@ -228,6 +321,79 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && da
 $("retry").onclick = () => load(isPreview);
 $("preview").onclick = () => load(true);
 
+$("gift").onclick = () => {
+  $("gift").disabled = true;
+  $("gift").classList.add("opened");
+  $("invite").hidden = $("hint").hidden = true;
+  chime(587.33, 0.35);
+  burst(130);
+  setTimeout(reveal, 900);
+};
+function reveal() {
+  prevSection = "open";
+  $("closed").hidden = true;
+  $("open").hidden = false;
+  tg?.HapticFeedback?.notificationOccurred("success");
+  const stk = STK[data.sticker] || "✨";
+  const occ = OCC[data.occasion] || "✨ Bayram";
+  if (data.is_user_wish) {
+    $("wish-badge").hidden = false;
+    $("wish-badge").textContent = `${stk} ${occ} · ${data.sender_name || "Yaqiningiz"}dan${data.is_secret ? " (1 martalik)" : ""}`;
+  } else {
+    $("wish-badge").hidden = true;
+  }
+  $("hello").textContent = `Qadrli ${data.name || tg?.initDataUnsafe?.user?.first_name || data.user_name || "Yaqinim"}!`;
+  if (data.fortune_note) {
+    $("fortune").hidden = false;
+    $("fortune").textContent = `✨ Sovg‘a ichidagi kichik sir: ${data.fortune_note}`;
+  } else $("fortune").hidden = true;
+  const showWord = !data.is_user_wish || data.occasion === "new_year";
+  $("word-wrap").hidden = $("word").hidden = !showWord;
+  $("word").textContent = data.word || "";
+  $("sign").textContent = data.signature || "";
+  const chars = Array.from(data.message || "");
+  let i = 0;
+  const step = Math.max(1, Math.ceil(chars.length / 150));
+  const typing = setInterval(() => {
+    i += step;
+    $("msg").textContent = chars.slice(0, i).join("");
+    if (i >= chars.length) clearInterval(typing);
+  }, 30);
+}
+
+$("save-card").onclick = async () => {
+  const c = document.createElement("canvas");
+  c.width = 1080; c.height = 1350;
+  const g = c.getContext("2d");
+  const gr = g.createLinearGradient(0, 0, 0, 1350);
+  gr.addColorStop(0, "#1e2c6d"); gr.addColorStop(1, "#0d163d");
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
+  g.fillStyle = "#f8faff";
+  g.beginPath(); g.roundRect(80, 140, 920, 1040, 36); g.fill();
+  g.fillStyle = "#b3263e"; g.font = "600 34px Georgia"; g.textAlign = "center";
+  g.fillText(`${STK[data.sticker] || "✨"} ${OCC[data.occasion] || "Bayram"}`, 540, 230);
+  g.fillStyle = "#131d47"; g.font = "52px Georgia";
+  g.fillText($("hello").textContent, 540, 320);
+  g.font = "36px Georgia"; g.textAlign = "left";
+  let y = 410, line = "";
+  for (const w of ($("msg").textContent || "").split(/\s+/)) {
+    const test = line ? line + " " + w : w;
+    if (g.measureText(test).width > 780) { g.fillText(line, 150, y); y += 52; line = w; }
+    else line = test;
+  }
+  if (line) g.fillText(line, 150, y);
+  g.textAlign = "right"; g.font = "italic 34px Georgia"; g.fillStyle = "#5b6794";
+  g.fillText(`— ${data.signature || ""}`, 930, 1110);
+  g.textAlign = "center"; g.font = "28px Georgia"; g.fillStyle = "#ffc857";
+  g.fillText("@FullStackGirl_bot", 540, 1260);
+  c.toBlob(async blob => {
+    if (!blob) return;
+    const file = new File([blob], "tilak-2027.png", {type: "image/png"});
+    if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title: "2027 tilagi"}); return; } catch {} }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "tilak-2027.png"; a.click();
+  });
+};
+
 let mood = "";
 const moods = [...$("moods").children];
 const pick = m => { mood = m; moods.forEach(b => b.setAttribute("aria-pressed", String(b.textContent === m))); };
@@ -244,37 +410,6 @@ vibes.forEach(b => b.onclick = () => {
   burst(40);
 });
 
-$("candle").onclick = () => {
-  $("candle").disabled = true;
-  $("candle").classList.add("lit");
-  $("invite").hidden = $("hint").hidden = true;
-  lit = true;
-  chime(587.33, 0.35);
-  burst(130);
-  setTimeout(reveal, 1500);
-};
-function reveal() {
-  $("open").hidden = false;
-  tg?.HapticFeedback?.notificationOccurred("success");
-  if (data.is_user_wish) {
-    $("wish-from").hidden = false;
-    $("wish-from").textContent = `💌 ${data.sender_name || "Yaqiningiz"}dan sizga 2027 tilagi`;
-  } else {
-    $("wish-from").hidden = true;
-  }
-  $("hello").textContent = `Qadrli ${data.name || tg?.initDataUnsafe?.user?.first_name || data.user_name || "Yaqinim"}!`;
-  $("word").textContent = data.word;
-  $("sign").textContent = data.signature;
-  const chars = Array.from(data.message);
-  let i = 0;
-  const step = Math.max(1, Math.ceil(chars.length / 150));
-  const typing = setInterval(() => {
-    i += step;
-    $("msg").textContent = chars.slice(0, i).join("");
-    if (i >= chars.length) clearInterval(typing);
-  }, 35);
-}
-
 $("write").onclick = () => { $("form").hidden = false; $("write").hidden = true; $("text").focus(); };
 $("send").onclick = async () => {
   const text = $("text").value.trim();
@@ -288,32 +423,61 @@ $("send").onclick = async () => {
   $("send").disabled = false;
 };
 
+let wOcc = "new_year", wStk = "sparkle";
+function renderPresets() {
+  $("w-presets").innerHTML = "";
+  for (const [label, txt] of PRESETS[wOcc] || []) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = label;
+    b.onclick = () => { $("w-msg").value = txt; };
+    $("w-presets").appendChild(b);
+  }
+}
+renderPresets();
+[...$("w-occ").children].forEach(b => b.onclick = () => {
+  wOcc = b.dataset.occ;
+  [...$("w-occ").children].forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  renderPresets();
+});
+[...$("w-stk").children].forEach(b => b.onclick = () => {
+  wStk = b.dataset.stk;
+  [...$("w-stk").children].forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+});
 const openModal = () => {
-  $("wish-modal").hidden = false;
-  $("w-note").textContent = "";
+  $("wish-modal").hidden = false; $("w-note").textContent = "";
   if (!$("w-from").value) $("w-from").value = tg?.initDataUnsafe?.user?.first_name || data?.user_name || "";
 };
 document.querySelectorAll(".open-wish").forEach(b => b.onclick = openModal);
 $("w-close").onclick = () => { $("wish-modal").hidden = true; };
 $("wish-modal").onclick = e => { if (e.target === $("wish-modal")) $("wish-modal").hidden = true; };
-document.querySelectorAll(".w-preset").forEach(b => b.onclick = () => { $("w-msg").value = b.dataset.text; });
-$("w-again").onclick = () => { $("w-done").hidden = true; $("w-form").hidden = false; $("w-msg").value = ""; $("w-to").value = ""; $("w-note").textContent = ""; };
+$("w-again").onclick = () => { $("w-done").hidden = true; $("w-form").hidden = false; $("w-msg").value = ""; $("w-to").value = ""; $("w-user").value = ""; $("w-fortune").value = ""; $("w-secret").checked = false; $("w-note").textContent = ""; };
 $("w-create").onclick = async () => {
   const message = $("w-msg").value.trim();
   const recipient_name = $("w-to").value.trim();
+  const recipient_username = $("w-user").value.trim().replace(/^@/, "");
   const sender_name = $("w-from").value.trim();
+  const fortune_note = $("w-fortune").value.trim();
+  const one_time = $("w-secret").checked;
   if (!message) { $("w-note").textContent = "Avval tilak matnini yozing."; return; }
   $("w-create").disabled = true; $("w-note").textContent = "";
   try {
-    const r = await api("/api/wishes", {method: "POST", body: JSON.stringify({recipient_name, message, sender_name})});
-    if (r.status === 429) { $("w-note").textContent = "Biroz kuting — bir daqiqada 5 tagacha tilak yaratish mumkin."; }
-    else if (!r.ok) { $("w-note").textContent = "Yaratib bo‘lmadi. Sahifani bot orqali qayta oching."; }
+    const r = await api("/api/wishes", {method: "POST", body: JSON.stringify({
+      occasion: wOcc, sticker: wStk, recipient_name, recipient_username, message, sender_name,
+      is_secret: one_time, one_time, fortune_note
+    })});
+    if (r.status === 429) $("w-note").textContent = "Biroz kuting — bir daqiqada 5 tagacha tilak yaratish mumkin.";
+    else if (!r.ok) $("w-note").textContent = "Yaratib bo‘lmadi. Ma’lumotlarni tekshiring.";
     else {
       const res = await r.json();
       $("w-link").textContent = res.share_url;
-      const shareHref = `https://t.me/share/url?url=${encodeURIComponent(res.share_url)}&text=${encodeURIComponent("Sizga 2027-yil uchun maxsus tilak yubordim! ✨")}`;
+      const shareHref = `https://t.me/share/url?url=${encodeURIComponent(res.share_url)}&text=${encodeURIComponent("Sizga samimiy tilak yubordim! ✨")}`;
       $("w-tg").href = shareHref;
       $("w-tg").onclick = e => { if (tg?.openTelegramLink) { e.preventDefault(); tg.openTelegramLink(shareHref); } };
+      if (recipient_username) {
+        $("w-dm").hidden = false;
+        $("w-dm").href = `https://t.me/${encodeURIComponent(recipient_username)}`;
+        $("w-dm").textContent = `💬 @${recipient_username} ga o‘tish`;
+      } else $("w-dm").hidden = true;
       $("w-copy").onclick = async () => {
         try { await navigator.clipboard.writeText(res.share_url); $("w-note").textContent = "Havola nusxalandi 📋"; }
         catch { $("w-note").textContent = "Havolani qo‘lda nusxalang."; }
@@ -325,21 +489,54 @@ $("w-create").onclick = async () => {
   $("w-create").disabled = false;
 };
 
+const esc = s => String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("admin-tab").onclick = async () => {
+  show("admin-view");
+  const r = await api("/api/admin/stats");
+  if (!r.ok) return;
+  const st = await r.json(), t = st.totals;
+  $("admin-kpis").innerHTML = `
+    <div class="kpi"><b>${t.wishes}</b><span>Tilaklar</span></div>
+    <div class="kpi"><b>${t.views}</b><span>Ko‘rishlar</span></div>
+    <div class="kpi"><b>${t.replies}</b><span>Xatlar</span></div>
+    <div class="kpi"><b>${t.opens}</b><span>Ochilgan (${t.unique_people})</span></div>`;
+  $("admin-occ").textContent = "Munosabatlar: " + (Object.entries(st.by_occasion).map(([k,v]) => `${OCC[k]||k}: ${v}`).join(" · ") || "yo‘q");
+  $("admin-replies").innerHTML = st.recent_replies.map(x => `
+    <div class="admin-item">
+      <b>${esc(x.sender_name)}</b> (ID: ${esc(x.sender_tg_id)}) ${esc(x.mood)}<br>${esc(x.message)}
+      <div class="admin-reply-row">
+        <input class="inp" placeholder="Javob yozish…">
+        <button type="button" data-id="${esc(x.sender_tg_id)}">Yuborish</button>
+      </div>
+    </div>`).join("") || "<p class='sub'>Xatlar yo‘q</p>";
+  $("admin-replies").querySelectorAll("button[data-id]").forEach(btn => btn.onclick = async () => {
+    const inp = btn.previousElementSibling, msg = inp.value.trim();
+    if (!msg) return;
+    btn.disabled = true;
+    const res = await api("/api/admin/reply", {method: "POST", body: JSON.stringify({target_tg_id: Number(btn.dataset.id), message: msg})});
+    const j = await res.json();
+    btn.textContent = j.delivered ? "Yuborildi ✅" : "Xato ❌";
+    if (j.delivered) inp.value = "";
+  });
+  $("admin-wishes").innerHTML = st.recent_wishes.map(w => `
+    <div class="admin-item">${esc(OCC[w.occasion]||w.occasion)} · <b>${esc(w.sender_name)}</b> → ${esc(w.recipient_name || "Do‘st")} (${w.views_count} ko‘rildi${w.is_secret ? " · 🔒" : ""})</div>`).join("") || "<p class='sub'>Tilaklar yo‘q</p>";
+};
+$("admin-back").onclick = () => show(prevSection);
+
 const cv = $("fx"), x = cv.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const resize = () => { cv.width = innerWidth; cv.height = innerHeight; };
 addEventListener("resize", resize); resize();
-const snow = Array.from({length: 70}, () => ({x: Math.random(), y: Math.random(), r: 1 + Math.random()*2}));
-let confetti = [], sparks = [], lit = false;
+const snow = Array.from({length: 65}, () => ({x: Math.random(), y: Math.random(), r: 1 + Math.random()*2}));
+let confetti = [];
 function burst(count = 130) {
   if (calm) return;
-  const batch = Array.from({length: count}, (_, i) => ({x: innerWidth/2, y: innerHeight/2,
-    vx: (Math.random()-.5)*13, vy: -Math.random()*13, c: ["#ffc857","#ff6b81","#7be0c3","#fff"][i%4]}));
-  confetti.push(...batch);
+  confetti.push(...Array.from({length: count}, (_, i) => ({x: innerWidth/2, y: innerHeight/2,
+    vx: (Math.random()-.5)*13, vy: -Math.random()*13, c: ["#ffc857","#ff6b81","#7be0c3","#fff"][i%4]})));
 }
 function draw() {
   x.clearRect(0, 0, cv.width, cv.height);
-  x.fillStyle = "#ffffffb0";
+  x.fillStyle = "#ffffffaa";
   for (const f of snow) {
     if (!calm) f.y = (f.y + f.r * .0006) % 1;
     x.beginPath(); x.arc(f.x*cv.width, f.y*cv.height, f.r, 0, 7); x.fill();
@@ -348,17 +545,6 @@ function draw() {
     p.x += p.vx; p.y += p.vy; p.vy += .25; p.vx *= .98;
     x.fillStyle = p.c; x.fillRect(p.x, p.y, 6, 10);
   }
-  if (lit && !calm) {
-    const r = $("flame").getBoundingClientRect();
-    if (sparks.length < 60) sparks.push({x: r.x + r.width/2 + (Math.random()-.5)*30, y: r.y + r.height/2,
-      vx: (Math.random()-.5)*.8, vy: -.5 - Math.random(), life: 1});
-  }
-  for (const p of sparks) {
-    p.x += p.vx; p.y += p.vy; p.life -= .01;
-    x.fillStyle = `rgba(255,200,87,${Math.max(0, p.life)})`;
-    x.beginPath(); x.arc(p.x, p.y, 2.5, 0, 7); x.fill();
-  }
-  sparks = sparks.filter(p => p.life > 0);
   confetti = confetti.filter(p => p.y < cv.height);
   requestAnimationFrame(draw);
 }
