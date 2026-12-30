@@ -6,24 +6,24 @@
 <title>Bayram tilagi — @FullStackGirl_bot</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg1:#273b8f;--bg2:#0d163d;--card:#f8faff;--ink:#131d47;--muted:#5b6794;--gold:#ffc857;--wax:#b3263e;--glass:#ffffff14;--border:#ffffff26}
-body[data-occasion="birthday"]{--bg1:#6c2463;--bg2:#1b0b2e;--gold:#ffd166;--wax:#c9184a}
-body[data-occasion="eid"]{--bg1:#165b53;--bg2:#082026;--gold:#f4d35e;--wax:#0f766e}
-body[data-occasion="custom"]{--bg1:#3b2d80;--bg2:#110d2e;--gold:#f9c74f;--wax:#6d28d9}
+:root{--bg1:#24398a;--bg2:#0a1130;--card-top:rgba(255,250,240,.95);--card-bot:rgba(245,237,220,.90);--ink:#161e42;--muted:#5c6484;--gold:#f7c96a;--champagne:rgba(255,224,158,.42);--wax:#b3263e;--glass:rgba(255,255,255,.09);--border:rgba(255,255,255,.18)}
+body[data-occasion="birthday"]{--bg1:#69225f;--bg2:#180828;--gold:#ffd166;--wax:#c9184a}
+body[data-occasion="eid"]{--bg1:#13544d;--bg2:#061a20;--gold:#f4d35e;--wax:#0f766e}
+body[data-occasion="custom"]{--bg1:#3a2b7d;--bg2:#0f0b29;--gold:#f9c74f;--wax:#6d28d9}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 15%,var(--bg1) 0%,var(--bg2) 68%) fixed;color:#f3f6ff;font:16px/1.6 Georgia,serif;text-align:center;transition:background .5s}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 14%,var(--bg1) 0%,var(--bg2) 70%) fixed;color:#f5f7ff;font:16px/1.6 Georgia,serif;text-align:center;transition:background .5s}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:2}
-main{position:relative;z-index:3;max-width:440px;margin:auto;padding:max(22px,env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom))}
+main{position:relative;z-index:3;max-width:440px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
-h1{font-size:27px;line-height:1.25;font-weight:400;margin:8px 0 12px}
-.sub{color:#d8e0ff;font-size:15px;margin:0 0 16px}
-button,.btn{display:inline-block;font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 18px;background:var(--gold);color:#111936;font-weight:600;text-decoration:none;transition:transform .15s,opacity .15s}
+h1{font-size:26px;line-height:1.25;font-weight:400;margin:8px 0 12px}
+.sub{color:#dce3ff;font-size:15px;margin:0 0 16px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 16px;background:var(--gold);color:#111936;font-weight:600;text-decoration:none;transition:transform .15s,opacity .15s}
 button:active,.btn:active{transform:scale(.97)}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,textarea:focus-visible,input:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-.pill-btn{background:var(--glass);color:#f3f6ff;border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:400}
-.glass{background:var(--glass);border:1px solid var(--border);border-radius:20px;padding:22px 16px;backdrop-filter:blur(8px)}
+.topbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:10px}
+.pill-btn{background:var(--glass);color:#f5f7ff;border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:400}
+.glass{background:var(--glass);border:1px solid var(--border);border-radius:20px;padding:22px 16px;backdrop-filter:blur(10px)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
 .cell{background:#0b1233aa;border:1px solid var(--border);border-radius:14px;padding:10px 4px}
 .cell b{display:block;font-size:24px;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}
@@ -33,37 +33,42 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,.btn:focus-visib
 #gift-lid{position:absolute;top:38px;left:18px;width:154px;height:34px;border-radius:10px;background:linear-gradient(135deg,#d63c56,var(--wax));box-shadow:0 8px 18px #00000044;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 #rib-v{position:absolute;top:38px;left:85px;width:20px;height:138px;background:linear-gradient(90deg,#ffd97d,var(--gold));border-radius:6px}
 #rib-h{position:absolute;top:106px;left:25px;width:140px;height:18px;background:linear-gradient(180deg,#ffd97d,var(--gold))}
-#seal{position:absolute;top:18px;left:67px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,var(--gold));color:#111936;font-size:28px;line-height:56px;box-shadow:0 0 28px #ffc85788;transition:transform .6s,opacity .5s}
+#seal{position:absolute;top:18px;left:67px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,var(--gold));color:#111936;font-size:26px;line-height:56px;box-shadow:0 0 28px #ffc85788;transition:transform .6s,opacity .5s}
 .opened #gift-lid{transform:translateY(-36px) rotate(-10deg)}
-.opened #seal{transform:scale(1.25);opacity:0}
+.opened #seal{transform:scale(1.3);opacity:0}
 .opened #gift-box{transform:scale(.96)}
-#card{background:var(--card);color:var(--ink);border-radius:12px 12px 26px 26px;padding:24px 18px;margin-bottom:16px;box-shadow:0 18px 40px #060a1f66}
-#msg{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;min-height:3em;margin:12px 0}
-.word-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
-#word{font-size:36px;color:var(--wax);margin:0 0 8px;overflow-wrap:anywhere;line-height:1.15}
+#card{position:relative;overflow:hidden;background:linear-gradient(155deg,var(--card-top),var(--card-bot));color:var(--ink);border:1px solid var(--champagne);border-radius:16px 16px 26px 26px;padding:24px 18px;margin-bottom:14px;box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 34px rgba(247,201,106,.16);backdrop-filter:blur(12px);transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out}
+#card::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.32),transparent 58%);opacity:.65}
+.reveal-line{opacity:0;transform:translateY(10px);animation:fadeUp .55s ease forwards}
+.d1{animation-delay:.08s}.d2{animation-delay:.22s}.d3{animation-delay:.36s}.d4{animation-delay:.5s}
+@keyframes fadeUp{to{opacity:1;transform:none}}
+#msg{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;min-height:3em;margin:12px 0;font-size:16px;line-height:1.65}
+.word-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 3px}
+#word{font-size:34px;color:var(--wax);margin:0 0 8px;overflow-wrap:anywhere;line-height:1.15}
 #sign{text-align:right;font-style:italic;color:var(--muted);margin:0}
-.badge{display:inline-block;background:#ffc85733;color:var(--wax);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:6px;font-weight:600}
-.fortune{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:#eef2ff;color:#1e293b;font-size:14px;text-align:left;border-left:4px solid var(--gold)}
-.mini-box{background:var(--glass);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:14px}
-.mini-title{font-size:14px;color:#d8e0ff;margin:0 0 10px}
+.badge{display:inline-block;background:rgba(179,38,62,.10);color:var(--wax);border:1px solid rgba(179,38,62,.22);border-radius:999px;padding:4px 12px;font-size:12px;margin-bottom:6px;font-weight:600}
+.fortune{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(247,201,106,.18);color:#2c2540;font-size:14px;text-align:left;border-left:3px solid var(--gold)}
+.egg-btn{background:rgba(179,38,62,.08);color:var(--wax);border:1px dashed rgba(179,38,62,.35);padding:6px 12px;font-size:13px;border-radius:999px;margin-top:8px}
+.mini-box{background:var(--glass);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:12px}
+.mini-title{font-size:14px;color:#dce3ff;margin:0 0 10px}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
-.chip{background:#ffffff1a;color:#f3f6ff;border:1px solid var(--border);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:400}
+.chip{background:rgba(255,255,255,.10);color:#f5f7ff;border:1px solid var(--border);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:400}
 .chip[aria-pressed=true]{background:var(--gold);color:#111936;border-color:var(--gold);font-weight:600}
 #mini-note{font-size:14px;color:var(--gold);margin:10px 0 0;min-height:1.3em}
 #moods{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
 #moods button{background:#ffffff22;font-size:22px;padding:6px 12px}
 #moods button[aria-pressed=true]{background:var(--gold)}
 textarea,input.inp{width:100%;border-radius:12px;border:0;padding:11px 13px;margin-bottom:10px;font:inherit;color:var(--ink)}
-textarea{min-height:105px}
+textarea{min-height:100px}
 .actions{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
-.row-btns{display:flex;gap:8px;flex-wrap:wrap}
-.row-btns>*{flex:1;text-align:center}
-.btn-soft{background:#ffffff20;color:#f3f6ff;border:1px solid var(--border)}
+.row-btns{display:flex;flex-wrap:nowrap;gap:8px}
+.row-btns>*{flex:1;min-width:0;white-space:nowrap;font-size:13.5px;padding:11px 10px}
+.btn-soft{background:rgba(255,255,255,.13);color:#f5f7ff;border:1px solid var(--border)}
 .modal{position:fixed;inset:0;z-index:10;background:#060a1fd0;backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .sheet{width:100%;max-width:440px;max-height:92vh;overflow:auto;background:#162257;border:1px solid var(--border);border-radius:22px;padding:18px;text-align:left}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .sheet-head h2{font-size:19px;font-weight:400;margin:0}
-.close-x{background:var(--glass);color:#f3f6ff;padding:6px 12px;border-radius:10px}
+.close-x{background:var(--glass);color:#f5f7ff;padding:6px 12px;border-radius:10px}
 .link-box{background:#0b1233;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13px;word-break:break-all;margin:10px 0;color:var(--gold)}
 .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffffff12;border:1px solid var(--border);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:14px}
 .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
@@ -75,15 +80,14 @@ textarea{min-height:105px}
 .admin-reply-row input{flex:1;margin:0;padding:8px 10px;font-size:13px}
 .admin-reply-row button{padding:8px 12px;font-size:13px}
 #note{min-height:1.4em;color:var(--gold);font-size:15px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal-line{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <canvas id="fx"></canvas>
-<main>
-  <div class="topbar">
-    <button id="admin-tab" type="button" class="pill-btn" hidden>⚙️ Admin</button>
-    <button id="sound" type="button" class="pill-btn" aria-pressed="false" style="margin-left:auto">🔇 Ovoz: o‘chiq</button>
+<main id="main">
+  <div id="topbar" class="topbar">
+    <button id="sound" type="button" class="pill-btn" aria-pressed="false">🔇 Ovoz: o‘chiq</button>
   </div>
   <p id="status" role="status">Yuklanmoqda…</p>
   <button id="retry" hidden>Qayta urinish</button>
@@ -110,7 +114,7 @@ textarea{min-height:105px}
     </div>
     <p class="sub">2027-yil kirib kelganda o‘zi ochiladi ✨</p>
     <div class="actions">
-      <button id="preview" hidden>👁 Preview (Admin)</button>
+      <button id="preview" hidden>👁 Preview</button>
       <button type="button" class="btn-soft open-wish">💌 Yaqinga tilak jo‘natish</button>
     </div>
   </section>
@@ -120,23 +124,27 @@ textarea{min-height:105px}
     <button id="gift" aria-label="Sovg‘ani ochish">
       <span id="gift-box"></span><span id="rib-v"></span><span id="rib-h"></span><span id="gift-lid"></span><span id="seal">✨</span>
     </button>
-    <p id="hint" class="sub">Sovg‘ani ochish uchun qutiga bosing</p>
+    <p id="hint" class="sub">Muhrni ochish uchun sovg‘aga bosing</p>
   </section>
 
   <section id="open" hidden>
     <article id="card">
-      <div id="wish-badge" class="badge" hidden></div>
-      <h1 id="hello"></h1>
-      <p id="msg"></p>
-      <div id="fortune" class="fortune" hidden></div>
-      <p id="word-wrap" class="word-label">2027 yil so‘zi</p>
-      <p id="word"></p>
-      <p id="sign"></p>
+      <div id="wish-badge" class="badge reveal-line d1" hidden></div>
+      <h1 id="hello" class="reveal-line d1"></h1>
+      <p id="msg" class="reveal-line d2"></p>
+      <div id="fortune" class="fortune reveal-line d3" hidden></div>
+      <div id="egg-wrap" class="reveal-line d3">
+        <button type="button" id="star-btn" class="egg-btn">✨ Yana bir kichik sir</button>
+        <p id="star-tip" class="fortune" hidden></p>
+      </div>
+      <p id="word-wrap" class="word-label reveal-line d4">2027 yil so‘zi</p>
+      <p id="word" class="reveal-line d4"></p>
+      <p id="sign" class="reveal-line d4"></p>
     </article>
 
     <div class="actions">
       <div class="row-btns">
-        <button type="button" id="save-card" class="btn-soft">🖼 Karta qilib saqlash</button>
+        <button type="button" id="save-card" class="btn-soft">🖼 Karta saqlash</button>
         <button type="button" class="open-wish">💌 Yaqinga jo‘natish</button>
       </div>
     </div>
@@ -160,19 +168,6 @@ textarea{min-height:105px}
       <button id="send" style="width:100%">Xatni yuborish</button>
     </div>
     <p id="note" role="status"></p>
-  </section>
-
-  <section id="admin-view" class="glass" hidden>
-    <div class="sheet-head">
-      <h2>⚙️ Admin panel</h2>
-      <button type="button" id="admin-back" class="close-x">Orqaga</button>
-    </div>
-    <div id="admin-kpis" class="kpi-grid"></div>
-    <div id="admin-occ" class="mini-box" style="text-align:left;font-size:13px"></div>
-    <p class="mini-title" style="text-align:left">💌 So‘nggi xatlar (javob yozish)</p>
-    <div id="admin-replies"></div>
-    <p class="mini-title" style="text-align:left;margin-top:12px">🎁 So‘nggi yaratilgan tilaklar</p>
-    <div id="admin-wishes"></div>
   </section>
 
   <div id="wish-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="wish-title">
@@ -231,8 +226,16 @@ const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const code = params.get("code") || "";
 const isPreview = params.get("preview") === "1";
-const OCC = {new_year:"🎄 Yangi yil",birthday:"🎂 Tug‘ilgan kun",eid:"🌙 Hayit",custom:"✨ Bayram"};
+const isSharedLink = code.startsWith("w_") || code.startsWith("p_");
+const OCC_NAME = {new_year:"Yangi yil",birthday:"Tug‘ilgan kun",eid:"Hayit",custom:"Bayram"};
+const OCC_ICON = {new_year:"🎄",birthday:"🎂",eid:"🌙",custom:"✨"};
 const STK = {sparkle:"✨",gift:"🎁",cake:"🎂",moon:"🌙",flower:"💐",fire:"🔥"};
+const STARS = [
+  "2027-yilda o‘zingizga ishonch eng katta kuchingiz bo‘lsin ✨",
+  "Har tong yangi imkoniyat va iliq tabassum bilan boshlansin 🌸",
+  "Kichik qadamlar ham katta orzular sari eltadi — davom eting 🚀",
+  "Qalbingizdagi xotirjamlik eng qimmatli boyligingizdir 🤍"
+];
 const PRESETS = {
   new_year:[
     ["✨ Baxt va omad","Yangi 2027 yilingiz muborak! Har kuningiz quvonch, omad va iliq lahzalarga to‘la bo‘lsin ✨"],
@@ -252,8 +255,9 @@ const PRESETS = {
     ["💐 Rahmat va mehr","Hayotimda borligingiz uchun rahmat! Sizga hamisha omad va quvonch yor bo‘lsin 💐"]
   ]
 };
-const show = id => ["outside","expired","lock","closed","open","admin-view"].forEach(s => $(s).hidden = s !== id);
-let data, timer, prevSection = "closed", soundOn = false, audioCtx = null;
+const esc = s => String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const show = id => ["outside","expired","lock","closed","open","admin-view"].forEach(s => { const el = $(s); if (el) el.hidden = s !== id; });
+let data, timer, prevSection = "closed", soundOn = false, audioCtx = null, adminVerified = false;
 
 $("sound").onclick = () => {
   soundOn = !soundOn;
@@ -278,6 +282,43 @@ function api(path, options = {}) {
   return fetch(path, {...options, headers: {"Content-Type": "application/json", "X-Init-Data": tg?.initData || ""}});
 }
 
+async function maybeEnableAdmin() {
+  if (adminVerified || !data?.admin || isSharedLink) return;
+  try {
+    const r = await api("/api/admin/stats");
+    if (!r.ok) return;
+    const st = await r.json();
+    adminVerified = true;
+    const tab = document.createElement("button");
+    tab.id = "admin-tab"; tab.type = "button"; tab.className = "pill-btn";
+    tab.textContent = "⚙️ Admin";
+    $("topbar").prepend(tab);
+    const view = document.createElement("section");
+    view.id = "admin-view"; view.className = "glass"; view.hidden = true;
+    view.innerHTML = `<div class="sheet-head"><h2>⚙️ Admin panel</h2><button type="button" id="admin-back" class="close-x">Orqaga</button></div><div id="admin-kpis" class="kpi-grid"></div><div id="admin-occ" class="mini-box" style="text-align:left;font-size:13px"></div><p class="mini-title" style="text-align:left">💌 So‘nggi xatlar</p><div id="admin-replies"></div><p class="mini-title" style="text-align:left;margin-top:12px">🎁 So‘nggi tilaklar</p><div id="admin-wishes"></div>`;
+    $("main").appendChild(view);
+    const renderStats = d => {
+      const t = d.totals;
+      $("admin-kpis").innerHTML = `<div class="kpi"><b>${t.wishes}</b><span>Tilaklar</span></div><div class="kpi"><b>${t.views}</b><span>Ko‘rishlar</span></div><div class="kpi"><b>${t.replies}</b><span>Xatlar</span></div><div class="kpi"><b>${t.opens}</b><span>Ochilgan (${t.unique_people})</span></div>`;
+      $("admin-occ").textContent = "Munosabatlar: " + (Object.entries(d.by_occasion).map(([k,v]) => `${OCC_NAME[k]||k}: ${v}`).join(" · ") || "yo‘q");
+      $("admin-replies").innerHTML = d.recent_replies.map(x => `<div class="admin-item"><b>${esc(x.sender_name)}</b> (ID: ${esc(x.sender_tg_id)}) ${esc(x.mood)}<br>${esc(x.message)}<div class="admin-reply-row"><input class="inp" placeholder="Javob yozish…"><button type="button" data-id="${esc(x.sender_tg_id)}">Yuborish</button></div></div>`).join("") || "<p class='sub'>Xatlar yo‘q</p>";
+      $("admin-replies").querySelectorAll("button[data-id]").forEach(btn => btn.onclick = async () => {
+        const inp = btn.previousElementSibling, msg = inp.value.trim();
+        if (!msg) return;
+        btn.disabled = true;
+        const res = await api("/api/admin/reply", {method: "POST", body: JSON.stringify({target_tg_id: Number(btn.dataset.id), message: msg})});
+        const j = await res.json();
+        btn.textContent = j.delivered ? "Yuborildi ✅" : "Xato ❌";
+        if (j.delivered) inp.value = "";
+      });
+      $("admin-wishes").innerHTML = d.recent_wishes.map(w => `<div class="admin-item">${esc(OCC_NAME[w.occasion]||w.occasion)} · <b>${esc(w.sender_name)}</b> → ${esc(w.recipient_name || "Do‘st")} (${w.views_count} ko‘rildi${w.is_secret ? " · 🔒" : ""})</div>`).join("") || "<p class='sub'>Tilaklar yo‘q</p>";
+    };
+    renderStats(st);
+    tab.onclick = async () => { show("admin-view"); const rr = await api("/api/admin/stats"); if (rr.ok) renderStats(await rr.json()); };
+    $("admin-back").onclick = () => show(prevSection);
+  } catch {}
+}
+
 async function load(preview = isPreview) {
   clearInterval(timer);
   $("retry").hidden = true;
@@ -293,12 +334,12 @@ async function load(preview = isPreview) {
   }
   $("status").textContent = "";
   document.body.dataset.occasion = data.occasion || "new_year";
-  $("admin-tab").hidden = !data.admin;
+  maybeEnableAdmin();
   if (data.expired) { prevSection = "expired"; return show("expired"); }
   if (!data.locked) {
     prevSection = "closed";
     $("seal").textContent = STK[data.sticker] || "✨";
-    $("invite").textContent = `${OCC[data.occasion] || "✨ Bayram"} sovg‘asi tayyor`;
+    $("invite").textContent = `${OCC_ICON[data.occasion] || "✨"} ${OCC_NAME[data.occasion] || "Bayram"} sovg‘asi tayyor`;
     return show("closed");
   }
   prevSection = "lock";
@@ -327,25 +368,22 @@ $("gift").onclick = () => {
   $("invite").hidden = $("hint").hidden = true;
   chime(587.33, 0.35);
   burst(130);
-  setTimeout(reveal, 900);
+  setTimeout(reveal, 850);
 };
 function reveal() {
   prevSection = "open";
   $("closed").hidden = true;
   $("open").hidden = false;
   tg?.HapticFeedback?.notificationOccurred("success");
-  const stk = STK[data.sticker] || "✨";
-  const occ = OCC[data.occasion] || "✨ Bayram";
+  const occName = OCC_NAME[data.occasion] || "Bayram";
   if (data.is_user_wish) {
     $("wish-badge").hidden = false;
-    $("wish-badge").textContent = `${stk} ${occ} · ${data.sender_name || "Yaqiningiz"}dan${data.is_secret ? " (1 martalik)" : ""}`;
-  } else {
-    $("wish-badge").hidden = true;
-  }
+    $("wish-badge").textContent = `${occName} · ${data.sender_name || "Yaqiningiz"}dan${data.is_secret ? " · 1 martalik maxfiy" : ""}`;
+  } else $("wish-badge").hidden = true;
   $("hello").textContent = `Qadrli ${data.name || tg?.initDataUnsafe?.user?.first_name || data.user_name || "Yaqinim"}!`;
   if (data.fortune_note) {
     $("fortune").hidden = false;
-    $("fortune").textContent = `✨ Sovg‘a ichidagi kichik sir: ${data.fortune_note}`;
+    $("fortune").textContent = `Sovg‘a ichidagi sir: ${data.fortune_note}`;
   } else $("fortune").hidden = true;
   const showWord = !data.is_user_wish || data.occasion === "new_year";
   $("word-wrap").hidden = $("word").hidden = !showWord;
@@ -358,39 +396,67 @@ function reveal() {
     i += step;
     $("msg").textContent = chars.slice(0, i).join("");
     if (i >= chars.length) clearInterval(typing);
-  }, 30);
+  }, 28);
 }
+
+$("star-btn").onclick = () => {
+  const tip = STARS[Math.floor(Math.random() * STARS.length)];
+  $("star-tip").hidden = false;
+  $("star-tip").textContent = tip;
+  $("star-btn").hidden = true;
+  chime(783.99, 0.16);
+  burst(45);
+};
+
+const cardEl = $("card");
+cardEl.addEventListener("pointermove", e => {
+  if (calm) return;
+  const r = cardEl.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+  cardEl.style.setProperty("--rx", ((.5 - py) * 6).toFixed(2) + "deg");
+  cardEl.style.setProperty("--ry", ((px - .5) * 6).toFixed(2) + "deg");
+  cardEl.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+  cardEl.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+});
+cardEl.addEventListener("pointerleave", () => {
+  cardEl.style.setProperty("--rx", "0deg");
+  cardEl.style.setProperty("--ry", "0deg");
+});
 
 $("save-card").onclick = async () => {
   const c = document.createElement("canvas");
-  c.width = 1080; c.height = 1350;
+  c.width = 1080; c.height = 1920;
   const g = c.getContext("2d");
-  const gr = g.createLinearGradient(0, 0, 0, 1350);
-  gr.addColorStop(0, "#1e2c6d"); gr.addColorStop(1, "#0d163d");
-  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
-  g.fillStyle = "#f8faff";
-  g.beginPath(); g.roundRect(80, 140, 920, 1040, 36); g.fill();
+  const palettes = {new_year:["#24398a","#0a1130"],birthday:["#69225f","#180828"],eid:["#13544d","#061a20"],custom:["#3a2b7d","#0f0b29"]};
+  const [c1, c2] = palettes[data.occasion] || palettes.new_year;
+  const gr = g.createLinearGradient(0, 0, 0, 1920);
+  gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  g.strokeStyle = "rgba(247,201,106,0.45)"; g.lineWidth = 4;
+  g.beginPath(); g.roundRect(56, 76, 968, 1768, 44); g.stroke();
+  g.fillStyle = "rgba(255,250,240,0.95)";
+  g.beginPath(); g.roundRect(96, 220, 888, 1420, 36); g.fill();
   g.fillStyle = "#b3263e"; g.font = "600 34px Georgia"; g.textAlign = "center";
-  g.fillText(`${STK[data.sticker] || "✨"} ${OCC[data.occasion] || "Bayram"}`, 540, 230);
-  g.fillStyle = "#131d47"; g.font = "52px Georgia";
-  g.fillText($("hello").textContent, 540, 320);
+  g.fillText(`${OCC_NAME[data.occasion] || "Bayram"} tilagi`, 540, 310);
+  g.fillStyle = "#161e42"; g.font = "54px Georgia";
+  g.fillText($("hello").textContent, 540, 410);
   g.font = "36px Georgia"; g.textAlign = "left";
-  let y = 410, line = "";
+  let y = 510, line = "";
   for (const w of ($("msg").textContent || "").split(/\s+/)) {
     const test = line ? line + " " + w : w;
-    if (g.measureText(test).width > 780) { g.fillText(line, 150, y); y += 52; line = w; }
+    if (g.measureText(test).width > 760) { g.fillText(line, 160, y); y += 54; line = w; }
     else line = test;
   }
-  if (line) g.fillText(line, 150, y);
-  g.textAlign = "right"; g.font = "italic 34px Georgia"; g.fillStyle = "#5b6794";
-  g.fillText(`— ${data.signature || ""}`, 930, 1110);
-  g.textAlign = "center"; g.font = "28px Georgia"; g.fillStyle = "#ffc857";
-  g.fillText("@FullStackGirl_bot", 540, 1260);
+  if (line) g.fillText(line, 160, y);
+  g.textAlign = "right"; g.font = "italic 36px Georgia"; g.fillStyle = "#5c6484";
+  g.fillText(`— ${data.signature || ""}`, 920, 1550);
+  g.textAlign = "center"; g.font = "30px Georgia"; g.fillStyle = "#f7c96a";
+  g.fillText("@FullStackGirl_bot", 540, 1760);
   c.toBlob(async blob => {
     if (!blob) return;
-    const file = new File([blob], "tilak-2027.png", {type: "image/png"});
+    const file = new File([blob], "tilak-2027-story.png", {type: "image/png"});
     if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title: "2027 tilagi"}); return; } catch {} }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "tilak-2027.png"; a.click();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "tilak-2027-story.png"; a.click();
   });
 };
 
@@ -489,45 +555,11 @@ $("w-create").onclick = async () => {
   $("w-create").disabled = false;
 };
 
-const esc = s => String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("admin-tab").onclick = async () => {
-  show("admin-view");
-  const r = await api("/api/admin/stats");
-  if (!r.ok) return;
-  const st = await r.json(), t = st.totals;
-  $("admin-kpis").innerHTML = `
-    <div class="kpi"><b>${t.wishes}</b><span>Tilaklar</span></div>
-    <div class="kpi"><b>${t.views}</b><span>Ko‘rishlar</span></div>
-    <div class="kpi"><b>${t.replies}</b><span>Xatlar</span></div>
-    <div class="kpi"><b>${t.opens}</b><span>Ochilgan (${t.unique_people})</span></div>`;
-  $("admin-occ").textContent = "Munosabatlar: " + (Object.entries(st.by_occasion).map(([k,v]) => `${OCC[k]||k}: ${v}`).join(" · ") || "yo‘q");
-  $("admin-replies").innerHTML = st.recent_replies.map(x => `
-    <div class="admin-item">
-      <b>${esc(x.sender_name)}</b> (ID: ${esc(x.sender_tg_id)}) ${esc(x.mood)}<br>${esc(x.message)}
-      <div class="admin-reply-row">
-        <input class="inp" placeholder="Javob yozish…">
-        <button type="button" data-id="${esc(x.sender_tg_id)}">Yuborish</button>
-      </div>
-    </div>`).join("") || "<p class='sub'>Xatlar yo‘q</p>";
-  $("admin-replies").querySelectorAll("button[data-id]").forEach(btn => btn.onclick = async () => {
-    const inp = btn.previousElementSibling, msg = inp.value.trim();
-    if (!msg) return;
-    btn.disabled = true;
-    const res = await api("/api/admin/reply", {method: "POST", body: JSON.stringify({target_tg_id: Number(btn.dataset.id), message: msg})});
-    const j = await res.json();
-    btn.textContent = j.delivered ? "Yuborildi ✅" : "Xato ❌";
-    if (j.delivered) inp.value = "";
-  });
-  $("admin-wishes").innerHTML = st.recent_wishes.map(w => `
-    <div class="admin-item">${esc(OCC[w.occasion]||w.occasion)} · <b>${esc(w.sender_name)}</b> → ${esc(w.recipient_name || "Do‘st")} (${w.views_count} ko‘rildi${w.is_secret ? " · 🔒" : ""})</div>`).join("") || "<p class='sub'>Tilaklar yo‘q</p>";
-};
-$("admin-back").onclick = () => show(prevSection);
-
 const cv = $("fx"), x = cv.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const resize = () => { cv.width = innerWidth; cv.height = innerHeight; };
 addEventListener("resize", resize); resize();
-const snow = Array.from({length: 65}, () => ({x: Math.random(), y: Math.random(), r: 1 + Math.random()*2}));
+const ambient = Array.from({length: 60}, () => ({x: Math.random(), y: Math.random(), r: 1.2 + Math.random()*2.2, c: ["#ffd166","#ff6b81","#7be0c3","#fff"][Math.floor(Math.random()*4)]}));
 let confetti = [];
 function burst(count = 130) {
   if (calm) return;
@@ -536,9 +568,10 @@ function burst(count = 130) {
 }
 function draw() {
   x.clearRect(0, 0, cv.width, cv.height);
-  x.fillStyle = "#ffffffaa";
-  for (const f of snow) {
-    if (!calm) f.y = (f.y + f.r * .0006) % 1;
+  const occ = document.body.dataset.occasion || "new_year";
+  for (const f of ambient) {
+    if (!calm) f.y = (f.y + f.r * (occ === "eid" ? -.00035 : .00055) + 1) % 1;
+    x.fillStyle = occ === "birthday" ? f.c + "99" : occ === "eid" ? "rgba(244,211,94,.55)" : "rgba(255,255,255,.65)";
     x.beginPath(); x.arc(f.x*cv.width, f.y*cv.height, f.r, 0, 7); x.fill();
   }
   for (const p of confetti) {
